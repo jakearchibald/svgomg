@@ -4,36 +4,41 @@
   "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node server",
-    "build": "npm run build:client && npm run build:server && npm run build:static",
-    "build:client": "vite build --ssrManifest --outDir dist/client",
-    "build:server": "vite build --ssr src/server/index.tsx --outDir dist/server",
-    "build:static": "cross-env NODE_ENV=production node server --static",
-    "preview": "cross-env BASE=/svgomg/ NODE_ENV=production node server"
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "preview": "vite build && wrangler dev",
+    "release": "vite build && wrangler deploy"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.25.1",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.25.1",
+  "prettier": {
+    "singleQuote": true
+  },
+  "dependencies": {
+    "@preact/signals": "^2.12.0",
+    "preact": "^11.3.0",
+    "prismjs": "^1.30.0",
+    "svgo": "^4.1.0"
   },
   "devDependencies": {
-    "@preact/preset-vite": "^2.8.1",
-    "@preact/signals": "^1.2.2",
-    "@types/express": "^4.17.21",
-    "@types/node": "^22.7.5",
-    "@types/prismjs": "^1.26.3",
-    "compression": "^1.7.4",
-    "cross-env": "^7.0.3",
-    "express": "^4.18.2",
-    "minimist": "^1.2.8",
-    "node-fetch": "^3.3.2",
-    "preact": "^10.19.3",
-    "preact-render-to-string": "^6.3.1",
-    "prettier": "^3.2.4",
-    "prismjs": "^1.29.0",
-    "sirv": "^2.0.4",
-    "svgo": "file:../svgo",
-    "typescript": "^5.3.3",
-    "typescript-plugin-css-modules": "^5.0.2",
-    "vite": "^5.0.12",
-    "xo": "^0.59.3"
-  },
-  "xo": {
-    "space": true
+    "@babel/core": "^7.29.17",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.12",
+    "@types/prismjs": "^1.26.6",
+    "preact-render-to-string": "^6.8.4",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.0"
   }
 }

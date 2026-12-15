@@ -1,12 +1,56 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!--app-head-->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SVGOMG - SVGO's Missing GUI</title>
+    <meta
+      name="description"
+      content="Easy & visual optimization of SVG images."
+    />
+    <meta name="theme-color" content="#303f9f" />
+    <meta property="og:title" content="SVGOMG - SVGO's Missing GUI" />
+    <meta
+      property="og:description"
+      content="Easy & visual optimization of SVG images."
+    />
+    <meta
+      property="og:image"
+      content="https://svgomg.jakearchibald.com/icon.png"
+    />
+    <meta name="twitter:card" content="summary" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.png" />
+    <script>
+      // Before the menu's JS arrives, the static menu still works: Open SVG
+      // and Paste are native controls, and this records a Demo click. Each
+      // marks its row, which shows its spinner. The menu's JS picks all of it
+      // up when it starts (see MainMenu), and sets `ready` to stop this.
+      self.svgomgEarly = { demo: false, ready: false };
+      // In a block, so `mark` isn't a global.
+      {
+        const mark = (el) => el.closest('li').setAttribute('data-pending', '');
+        addEventListener('click', (event) => {
+          const demo = event.target.closest?.('[data-early="demo"]');
+          if (!demo || svgomgEarly.ready) return;
+          svgomgEarly.demo = true;
+          mark(demo);
+        });
+        addEventListener('change', ({ target }) => {
+          if (svgomgEarly.ready || !target.matches('[data-early="open"]'))
+            return;
+          if (target.files.length) mark(target);
+        });
+        addEventListener('input', ({ target }) => {
+          if (svgomgEarly.ready || !target.matches('[data-early="paste"]'))
+            return;
+          if (target.value.includes('</svg>')) mark(target);
+        });
+      }
+    </script>
   </head>
   <body>
-    <div class="app-output" id="app"><!--app-html--></div>
-    <script type="module" src="/src/client/index.tsx"></script>
+    <div class="app-output" id="app"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,6 +1,6 @@
 # SVGOMG!
 
-[SVGOMG](https://jakearchibald.github.io/svgomg/) is **[SVGO](https://github.com/svg/svgo)**'s **M**issing **G**UI, aiming to expose the majority, if not all the configuration options of SVGO.
+[SVGOMG](https://svgomg.jakearchibald.com/) is **[SVGO](https://github.com/svg/svgo)**'s **M**issing **G**UI, exposing all of SVGO's configuration options.
 
 ## Feature requests
 
@@ -8,14 +8,16 @@
 
 ## Running locally
 
-Install dependencies:
+This project uses [pnpm](https://pnpm.io/).
 
 ```sh
-npm install
+pnpm install
+pnpm dev
 ```
 
-Run dev server:
+Other commands:
 
-```sh
-npm run dev
-```
+- `pnpm test`: unit tests.
+- `pnpm typecheck`: type-check.
+- `pnpm build`: production build to `dist/`.
+- `pnpm preview`: build and serve `dist/` locally with Wrangler, as it's served in production.

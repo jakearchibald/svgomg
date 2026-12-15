@@ -1,0 +1,18 @@
+.rippler {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.ripple {
+  border-radius: 50%;
+  background: currentColor;
+  --size: 0;
+  width: var(--size);
+  height: var(--size);
+  position: absolute;
+  translate: -50% -50%;
+  opacity: 0;
+}

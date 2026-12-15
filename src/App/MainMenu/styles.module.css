@@ -1,0 +1,231 @@
+.mainMenu {
+  position: absolute;
+  inset: 0;
+
+  &.hidden {
+    pointer-events: none;
+  }
+}
+
+.mainMenu.hidden {
+  pointer-events: none;
+
+  & .overlay {
+    opacity: 0;
+  }
+
+  & .menuContainer {
+    transform: translateX(calc(-100% - 19px));
+  }
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background-color: rgb(0 0 0 / 0.4);
+  will-change: opacity;
+  transition: opacity 0.2s ease-in-out;
+}
+
+.menuContainer {
+  position: absolute;
+  inset: 0 auto 0 0;
+  min-width: 264px;
+  width: 40%;
+  max-width: 340px;
+  will-change: transform;
+  display: grid;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 0.2s ease;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -16px 0;
+    pointer-events: none;
+    box-shadow: 3px 0 16px rgba(0, 0, 0, 0.4);
+  }
+}
+
+.menu {
+  background-color: #fff;
+  overflow: hidden auto;
+  display: grid;
+  grid-auto-flow: row;
+  align-content: start;
+}
+
+.appTitle {
+  padding-right: 16px;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  align-items: center;
+  gap: 1rem;
+  background-color: #f3f3f3;
+  font-size: 0.9rem;
+
+  & h1 {
+    font-size: 1rem;
+    margin: 0;
+  }
+
+  & p {
+    margin: 0;
+  }
+
+  & a:link,
+  & a:visited {
+    color: inherit;
+    text-decoration: underline;
+    white-space: nowrap;
+  }
+
+  & a:hover,
+  & a:active {
+    color: #000;
+  }
+}
+
+.titleText {
+  display: grid;
+  grid-template-rows: auto auto;
+  gap: 0.2em;
+}
+
+.logo {
+  width: 100%;
+  height: auto;
+
+  & svg {
+    display: block;
+  }
+}
+
+.menuList {
+  margin: 0;
+  padding: 0;
+
+  & > li {
+    list-style: none;
+  }
+}
+
+.menuItem {
+  all: unset;
+  cursor: pointer;
+  padding: 0 16px;
+  min-height: 48px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: max-content 1fr max-content;
+  align-items: center;
+  width: 100%;
+
+  &:link,
+  &:visited {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  &:focus-visible,
+  &:hover {
+    outline: none;
+    background-color: rgb(0 0 0 / 0.1);
+  }
+
+  /*.spinner {
+    flex: none;
+    margin: 0 0 0 auto;
+  }*/
+}
+
+.menuIcon {
+  width: 24px;
+  height: 24px;
+  margin-right: 32px;
+  opacity: 0.54;
+
+  svg {
+    display: block;
+  }
+}
+
+.loadFileInput {
+  display: none;
+}
+
+.menuItemText {
+  margin-right: 28px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menuInput {
+  composes: menuItem;
+  cursor: pointer;
+}
+
+.labelText {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.inputArea {
+  position: relative;
+  white-space: nowrap;
+}
+
+.pasteInput {
+  display: block;
+  font: inherit;
+  border: none;
+  background-color: transparent;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+  resize: none;
+  width: 100%;
+  height: 1.3em;
+  overflow: hidden;
+
+  &:focus {
+    outline: none;
+    opacity: 1;
+
+    + .labelText {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+}
+
+.changelog {
+  padding: 8px 16px 16px;
+  border-top: 1px solid #e0e0e0;
+  font-size: 0.9rem;
+
+  & h2 {
+    font-size: 1rem;
+    margin: 8px 0;
+  }
+
+  & ul {
+    margin: 0;
+    padding-left: 1.2em;
+  }
+
+  & li {
+    margin: 0.3em 0;
+  }
+}
+
+/* A row used before the JS loaded (see index.html) shows its spinner, which
+   is otherwise hidden with an inline style until the JS shows it. */
+.menuList [data-pending] [data-spinner] {
+  display: inline-block !important;
+}

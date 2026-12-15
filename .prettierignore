@@ -1,0 +1,5 @@
+dist
+pnpm-lock.yaml
+codecs/brotli/src
+src/imgs
+src/compress/*.wasm

@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "svgomg",
+  "compatibility_date": "2026-12-01",
+  // Static assets only: `pnpm build` writes the site to dist/.
+  "assets": { "directory": "./dist" },
+  // Cloudflare creates the DNS record and certificate for a custom domain on deploy.
+  "routes": [{ "pattern": "svgomg.jakearchibald.com", "custom_domain": true }]
+}

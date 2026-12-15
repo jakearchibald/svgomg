@@ -1,0 +1,115 @@
+.row {
+  /* Double-clicking a row would select its text. Inputs are unaffected. */
+  user-select: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 16px;
+  /* Rows span the full width, so ripples do too, with the content indented
+     by the container's --indent. */
+  padding: 8px 16px 8px calc(16px + var(--indent, 0px));
+}
+
+.toggle {
+  cursor: pointer;
+}
+
+.wide {
+  grid-template-columns: minmax(0, 1fr);
+
+  & .control {
+    justify-content: stretch;
+  }
+}
+
+.text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 0.875rem;
+  color: var(--text);
+}
+
+.help {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.control {
+  display: grid;
+  justify-content: end;
+  min-width: 0;
+}
+
+.numberInput {
+  width: 8ch;
+}
+
+.range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  & input[type='range'] {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+}
+
+.dimmed {
+  opacity: 0.4;
+}
+
+/* Text stays readable: the value still applies, it's just inherited. */
+.output.dimmed {
+  opacity: 1;
+  color: var(--text-secondary);
+}
+
+.output {
+  min-width: 4ch;
+  text-align: end;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.auto {
+  all: unset;
+  cursor: pointer;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid #c9ccd6;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+
+  &[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.error {
+  font-size: 0.75rem;
+  color: var(--error);
+
+  &:empty {
+    display: none;
+  }
+}

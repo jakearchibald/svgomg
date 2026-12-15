@@ -1,0 +1,78 @@
+/*
+ * Prism theme: the Okaidia-style colours from SVGOMG 1.x, plus colours for
+ * tokens it didn't style, which come from the CSS and JS grammars inside
+ * <style>, <script> and style="".
+ *
+ * A plain stylesheet rather than a CSS module, since Prism's class names are
+ * global. Scoped to .prism-code.
+ */
+.prism-code .token.comment,
+.prism-code .token.prolog,
+.prism-code .token.doctype,
+.prism-code .token.cdata {
+  color: slategray;
+}
+.prism-code .token.punctuation {
+  color: #f8f8f2;
+}
+.prism-code .token.namespace {
+  opacity: 0.7;
+}
+.prism-code .token.property,
+.prism-code .token.tag,
+.prism-code .token.constant,
+.prism-code .token.symbol,
+.prism-code .token.deleted {
+  color: #f92672;
+}
+.prism-code .token.boolean,
+.prism-code .token.number {
+  color: #ae81ff;
+}
+.prism-code .token.selector,
+.prism-code .token.attr-name,
+.prism-code .token.string,
+.prism-code .token.char,
+.prism-code .token.builtin,
+.prism-code .token.inserted {
+  color: #a6e22e;
+}
+.prism-code .token.operator,
+.prism-code .token.entity,
+.prism-code .token.url,
+.prism-code .token.variable,
+.prism-code .language-css .token.string,
+.prism-code .token.style .token.string {
+  color: #f8f8f2;
+}
+.prism-code .token.atrule,
+.prism-code .token.attr-value,
+/* Added: missing from 1.x. */
+.prism-code .token.function,
+.prism-code .token.class-name {
+  color: #e6db74;
+}
+.prism-code .token.keyword {
+  color: #66d9ef;
+}
+.prism-code .token.regex,
+.prism-code .token.important {
+  color: #fd971f;
+}
+/* Added: the doctype's name stands out a little from its punctuation. */
+.prism-code .token.doctype .token.name {
+  color: #a6e22e;
+  opacity: 0.8;
+}
+/* Added: style="" values are CSS; keep their declarations readable
+   against the attr-value colour. */
+.prism-code .token.special-attr .token.attr-value .token.property {
+  color: #66d9ef;
+}
+.prism-code .token.important,
+.prism-code .token.bold {
+  font-weight: bold;
+}
+.prism-code .token.italic {
+  font-style: italic;
+}

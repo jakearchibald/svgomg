@@ -1,0 +1,89 @@
+.segmented {
+  --gap: 2px;
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: var(--gap);
+  gap: var(--gap);
+  border-radius: 8px;
+  background: #eceef4;
+  user-select: none;
+
+  &:has(input:disabled) {
+    opacity: 0.5;
+  }
+}
+
+.label {
+  display: grid;
+  padding: 4px 10px;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.option {
+  display: grid;
+  position: relative;
+  cursor: pointer;
+  color: #444;
+
+  & input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  /* Reserve the bold width, so the control doesn't change size with the selection. */
+  & .label::after {
+    content: attr(data-label);
+    font-weight: 600;
+    height: 0;
+    visibility: hidden;
+    overflow: hidden;
+  }
+
+  & input:focus-visible + .label {
+    outline: 2px solid var(--accent);
+  }
+}
+
+/* Drawn over the options, but clicks go through to them. */
+.indicator {
+  position: absolute;
+  inset: var(--gap);
+  pointer-events: none;
+  /* On the wrapper, since the clip would cut off a shadow on .selected. */
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.15));
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.selected {
+  /* One segment's width plus its gap. */
+  --step: calc(
+    (100% - (var(--count) - 1) * var(--gap)) / var(--count) + var(--gap)
+  );
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--gap);
+  height: 100%;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--accent);
+  font-weight: 600;
+  clip-path: inset(
+    0 calc((var(--count) - 1 - var(--index)) * var(--step)) 0
+      calc(var(--index) * var(--step)) round 6px
+  );
+  @media (prefers-reduced-motion: no-preference) {
+    transition: clip-path 0.25s cubic-bezier(0.3, 0, 0, 1);
+  }
+}

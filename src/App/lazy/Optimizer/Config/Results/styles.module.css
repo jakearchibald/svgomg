@@ -1,0 +1,72 @@
+.results {
+  display: grid;
+  grid-template-columns: 1fr max-content max-content;
+  align-items: center;
+  gap: 4px;
+  background-color: #3f51b5;
+  color: #fff;
+  padding: 6px 8px 6px 16px;
+  transition: background-color 0.3s ease;
+
+  &.busy {
+    background-color: #5c6bc0;
+  }
+}
+
+.sizes {
+  display: grid;
+  min-width: 0;
+}
+
+.label {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.summary {
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.percent {
+  margin-left: 0.5em;
+  font-weight: bold;
+  color: #b9f6ca;
+
+  &.bigger {
+    color: #ff8a80;
+  }
+}
+
+.iconButton {
+  all: unset;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+
+  & svg {
+    width: 24px;
+    fill: #fff;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: rgb(255 255 255 / 0.15);
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}
+
+/* Holds the SVG, next to the ripple. */
+.icon {
+  display: contents;
+}

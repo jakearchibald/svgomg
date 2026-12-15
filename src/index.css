@@ -1,0 +1,54 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  /* clip rather than hidden, so nothing (like scrollIntoView, or find-in-page
+     revealing a hidden="until-found" region) can scroll the page itself. */
+  overflow: clip;
+}
+
+html {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    'Noto Sans',
+    'Liberation Sans',
+    sans-serif;
+  font-size: 1rem;
+  line-height: 1.3;
+  -webkit-tap-highlight-color: transparent;
+}
+
+pre,
+code,
+kbd,
+samp,
+tt {
+  font-family:
+    Inconsolata, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
+  font-size: 1em;
+}
+
+button,
+textarea {
+  &::-moz-focus-inner {
+    border: 0;
+    padding: 0;
+  }
+}
+
+.app-output {
+  height: 100%;
+  overflow: hidden;
+  display: grid;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}

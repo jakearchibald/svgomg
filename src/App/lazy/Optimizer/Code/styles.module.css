@@ -1,0 +1,87 @@
+.code {
+  position: relative;
+  max-width: 100%;
+  color: #f8f8f2;
+  background: rgb(0 0 0 / 0.8);
+  overflow: hidden auto;
+
+  @media (min-width: 900px) {
+    display: grid;
+    /* The background spans the whole edit area, under the config panel, but
+       the code itself is placed in the first column, so it stops where the
+       panel starts. */
+    grid-area: 1 / 1 / -1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  pre {
+    margin: 0;
+  }
+
+  code {
+    display: block;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    padding: 14px;
+    tab-size: 2;
+    hyphens: none;
+
+    @media (min-width: 900px) {
+      font-size: 1rem;
+    }
+  }
+
+  /*
+   * Groups of lines skip layout and paint while off-screen, which keeps huge
+   * files responsive. The intrinsic size estimate keeps the scrollbar sane
+   * until each chunk has been laid out once.
+   */
+  :global(.chunk) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto calc(var(--lines) * 1lh);
+  }
+
+  /*
+   * Per-line indent wrapping, adapted from webdevs.firefox.com. See
+   * src/highlight/lines.ts.
+   *
+   * Each line is two cells: its leading indentation, then the rest. A long
+   * line wraps within the second column, so the continuation lines up under
+   * the start of the line's content instead of back at the gutter.
+   *
+   * When changing how this works, be careful that you don't break copying.
+   * Each browser handles it slightly differently and this combination works
+   * reliably.
+   */
+  :global(.line) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    /* A blank line has no content. This stops it collapsing. */
+    min-height: 1lh;
+  }
+
+  :global(.indent) {
+    white-space: pre;
+    /* Grid cells copy as separate lines, which would split every indented
+       line in two. The indent that actually gets copied is the mirror of
+       this one inside `.content`, so this cell is left out of selection. */
+    user-select: none;
+  }
+
+  :global(.content) {
+    white-space: pre-wrap;
+    /* A long unbroken token, like a path's data, breaks rather than
+       overflowing the column. */
+    overflow-wrap: anywhere;
+  }
+
+  :global(.copy-indent) {
+    /* Takes no visible space, so the grid is unaffected, but stays in the
+       clipboard, so a copied line keeps its indentation and arrives as one
+       line. `font-size: 0` does that in both engines, unlike `width: 0;
+       overflow: hidden`, which Chrome drops from the copy. */
+    font-size: 0;
+    white-space: pre;
+    user-select: text;
+  }
+}

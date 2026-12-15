@@ -1,0 +1,137 @@
+.toolbar {
+  background-color: #3f51b5;
+  color: #fff;
+  position: relative;
+  /* The intro (see intro.ts). Reduced motion gets a fade instead. */
+  animation: toolbar-intro-fade 0.2s ease-out backwards;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation-name: toolbar-intro-slide;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 -11px;
+    pointer-events: none;
+    box-shadow: 0 0 11px rgba(0, 0, 0, 0.4);
+  }
+
+  @media (min-width: 640px) {
+    &::after {
+      box-shadow: 0 4px 11px rgba(0, 0, 0, 0.3);
+    }
+  }
+}
+
+.toolbarContent {
+  height: 48px;
+  display: grid;
+  /* Matches the edit area's grid, so the background toggle lines up. */
+  grid-template-columns: max-content 1fr max-content;
+  align-items: center;
+}
+
+:root:active-view-transition-type(tab-change) {
+  & .toolbarContent {
+    view-transition-name: toolbarContent;
+  }
+
+  &::view-transition-group(toolbarContent) {
+    animation: none;
+  }
+
+  &::view-transition-image-pair(toolbarContent) {
+    isolation: auto;
+  }
+
+  &::view-transition-old(toolbarContent) {
+    display: none;
+  }
+
+  &::view-transition-new(toolbarContent) {
+    animation: none;
+  }
+}
+
+.iconBtn {
+  all: unset;
+  cursor: pointer;
+  width: 48px;
+  display: grid;
+  justify-content: center;
+  align-items: center;
+
+  svg {
+    display: block;
+    width: 24px;
+    aspect-ratio: 1/1;
+    fill: #fff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -6px;
+    border-radius: 50%;
+  }
+
+  &[aria-pressed='true'] svg {
+    fill: #ffeb3b;
+  }
+}
+
+.tabs {
+  justify-self: start;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  height: 100%;
+}
+
+.tab {
+  display: grid;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+
+  input {
+    display: none;
+  }
+
+  &.selected .tabText::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: #fff;
+    border-radius: 100px 100px 0 0;
+  }
+}
+
+:root:active-view-transition-type(tab-change) .tab.selected .tabText::after {
+  view-transition-name: tab-select;
+}
+
+.tabText {
+  position: relative;
+  display: grid;
+  align-content: center;
+  margin: 0 20px;
+}
+
+/* Holds the SVG, next to the ripple. */
+.icon {
+  display: contents;
+}
+
+@keyframes toolbar-intro-slide {
+  from {
+    translate: 0 -110%;
+  }
+}
+
+@keyframes toolbar-intro-fade {
+  from {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,308 @@
+.config {
+  --accent: #3f51b5;
+  --accent-tint: rgb(63 81 181 / 0.1);
+  --text: #1d1d22;
+  --text-secondary: #62656f;
+  --divider: #e6e7ee;
+  --surface-sunken: #f6f7fa;
+  --error: #c62828;
+
+  display: grid;
+  background: white;
+  position: relative;
+  /* Keeps the z-indexes inside (sticky headings, scroll shadows, dragged
+     rows) from layering over things outside the panel, like the menu. */
+  isolation: isolate;
+  grid-area: config;
+  min-height: 0;
+  color: var(--text);
+  /* The intro (see intro.ts): slides in after the toolbar, from below on
+     small screens, and from the side on wider ones. Reduced motion gets a
+     fade instead. */
+  animation: config-intro-fade 0.3s ease-out 0.05s backwards;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation-name: config-intro-up;
+
+    @media (min-width: 640px) {
+      animation-name: config-intro-side;
+    }
+  }
+
+  @media (min-width: 640px) and (max-width: 900px) {
+    animation-delay: 0.2s;
+  }
+
+  @media (min-width: 900px) {
+    box-shadow: 0 4px 11px rgba(0, 0, 0, 0.3);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 -11px;
+    pointer-events: none;
+    box-shadow: 0 0 11px rgba(0, 0, 0, 0.4);
+  }
+
+  @media (min-width: 640px) {
+    &::after {
+      inset: -15px 0;
+      box-shadow: 0 4px 11px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  @media (min-width: 900px) {
+    margin: 30px;
+    margin-left: 0;
+    border-radius: 8px;
+
+    &::after {
+      display: none;
+    }
+  }
+
+  /* Shared form control styles, including inside nested components. */
+  & input:is([type='text'], [type='number'], [type='search']),
+  & select,
+  & textarea {
+    box-sizing: border-box;
+    font: inherit;
+    font-size: 0.8125rem;
+    min-width: 0;
+    height: 30px;
+    padding: 4px 8px;
+    border: 1px solid #cfd2db;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+
+    &::placeholder {
+      color: #a0a3ad;
+    }
+
+    &:hover:not(:disabled) {
+      border-color: #a9adb9;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+      border-color: transparent;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+    }
+  }
+
+  & input[type='text'],
+  & textarea {
+    font-family:
+      Inconsolata, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.875rem;
+  }
+
+  & textarea {
+    height: auto;
+    resize: vertical;
+    field-sizing: content;
+    min-height: 3lh;
+    max-height: 12lh;
+
+    &[aria-invalid='true'] {
+      outline: 2px solid var(--error);
+      outline-offset: -1px;
+    }
+  }
+}
+
+.inner {
+  display: grid;
+  grid-template-rows: max-content minmax(0, 1fr) max-content;
+  min-height: 0;
+  background: white;
+  overflow: clip;
+
+  @media (min-width: 900px) {
+    border-radius: 8px;
+  }
+}
+
+.configScroller {
+  overflow: auto;
+  /* Keep things scrolled into view (focus, find-in-page) clear of the sticky headings. */
+  scroll-padding-top: 48px;
+  overscroll-behavior: contain;
+
+  /* Shadows at the top and bottom edges when there's more to scroll to. As
+     the scroller's first and last children, sticky keeps them at its edges,
+     and the negative margins mean they take no space. */
+  &::before,
+  &::after {
+    content: '';
+    display: block;
+    position: sticky;
+    z-index: 3;
+    height: 12px;
+    pointer-events: none;
+    opacity: 0;
+    /* Each fades in over the first bit of scrolling away from its edge. With
+       nothing to scroll, the timeline is inactive and neither shows. */
+    animation: show-scroll-shadow linear both;
+    animation-timeline: scroll();
+  }
+
+  &::before {
+    top: 0;
+    margin-bottom: -12px;
+    background: radial-gradient(
+      farthest-side at 50% 0,
+      rgb(0 0 0 / 0.2),
+      transparent
+    );
+    animation-range: 0 2rem;
+  }
+
+  &::after {
+    bottom: 0;
+    margin-top: -12px;
+    background: radial-gradient(
+      farthest-side at 50% 100%,
+      rgb(0 0 0 / 0.2),
+      transparent
+    );
+    animation-direction: reverse;
+    animation-range: calc(100% - 2rem) 100%;
+  }
+}
+
+@keyframes show-scroll-shadow {
+  to {
+    opacity: 1;
+  }
+}
+
+.pinned {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--divider);
+}
+
+.section {
+  padding: 4px 0 8px;
+
+  & + & {
+    border-top: 1px solid var(--divider);
+  }
+}
+
+.topRow {
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+  padding: 2px 16px;
+  font-size: 0.875rem;
+
+  &:is(label) {
+    cursor: pointer;
+  }
+}
+
+.heading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  padding: 12px 16px 6px;
+  background: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(6px);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.count {
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.filter {
+  display: grid;
+  padding: 4px 16px 8px;
+}
+
+.group[hidden] {
+  display: none;
+}
+
+.groupTitle {
+  margin: 8px 16px 2px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.empty {
+  margin: 8px 16px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 8px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--divider);
+}
+
+.button {
+  all: unset;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #cfd2db;
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--accent-tint);
+    border-color: transparent;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+  }
+}
+
+@keyframes config-intro-up {
+  from {
+    translate: 0 110%;
+  }
+}
+
+@keyframes config-intro-side {
+  from {
+    translate: 115% 0;
+  }
+}
+
+@keyframes config-intro-fade {
+  from {
+    opacity: 0;
+  }
+}

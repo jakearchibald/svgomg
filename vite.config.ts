@@ -1,33 +1,91 @@
-import { createRequire } from 'module';
-import { defineConfig } from 'vite';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import preact from '@preact/preset-vite';
-import svgoPluginDataPlugin from './lib/svgoPluginDataPlugin.js';
+import { defineConfig } from 'vitest/config';
+import manifestPlugin from './lib/manifestPlugin.ts';
+import swPlugin from './lib/swPlugin.ts';
+import analyticsPlugin from './lib/analyticsPlugin.ts';
+import htmlPlugin from './lib/htmlPlugin.ts';
 
-// https://vitejs.dev/config/
-export default defineConfig(({ command }) => ({
+const svgoVersion: string = JSON.parse(
+  readFileSync(
+    new URL('./node_modules/svgo/package.json', import.meta.url),
+    'utf8',
+  ),
+).version;
+
+const mainEntry = fileURLToPath(new URL('./src/main.tsx', import.meta.url));
+
+interface ModuleGraph {
+  getModuleInfo(id: string): { importedIds: readonly string[] } | null;
+}
+
+const reachableCache = new WeakMap<object, Set<string>>();
+
+/** Whether `id` is `entry`, or reachable from it through static imports. */
+function staticallyImportedBy(entry: string, id: string, ctx: ModuleGraph) {
+  let reachable = reachableCache.get(ctx);
+  if (!reachable) {
+    reachable = new Set();
+    const queue = [entry];
+    while (queue.length) {
+      const current = queue.pop()!;
+      if (reachable.has(current)) continue;
+      reachable.add(current);
+      queue.push(...(ctx.getModuleInfo(current)?.importedIds ?? []));
+    }
+    reachableCache.set(ctx, reachable);
+  }
+  return reachable.has(id);
+}
+
+export default defineConfig({
+  define: {
+    // Importing it from svgo would pull all of SVGO into the main bundle.
+    __SVGO_VERSION__: JSON.stringify(svgoVersion),
+  },
   plugins: [
     preact({
-      babel: {
-        // Change cwd to load Preact Babel plugins
-        cwd: createRequire(import.meta.url).resolve('@preact/preset-vite'),
+      prerender: {
+        enabled: true,
+        renderTarget: '#app',
+        prerenderScript: fileURLToPath(
+          new URL('./src/prerender.tsx', import.meta.url),
+        ),
       },
     }),
-    svgoPluginDataPlugin(),
+    manifestPlugin(),
+    // Must come before swPlugin, which precaches whatever files are left.
+    htmlPlugin(),
+    swPlugin(),
+    analyticsPlugin(),
   ],
-  base: '/svgomg/',
   css: {
-    modules: {
-      localsConvention: 'camelCaseOnly',
-    },
+    modules: { localsConvention: 'camelCaseOnly' },
   },
-  worker: {
-    format: 'es',
-  },
+  worker: { format: 'es' },
   build: {
     target: 'esnext',
     assetsInlineLimit: 0,
     modulePreload: { polyfill: false },
-    ssrEmitAssets: true,
-    //minify: false,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              // Everything the page needs before the main interface (Preact,
+              // signals, the menu, app state) goes in one file. Otherwise the
+              // prerender entry, which shares these modules, splits them into
+              // several chunks.
+              name: (id, ctx) =>
+                staticallyImportedBy(mainEntry, id, ctx) ? 'shell' : null,
+            },
+          ],
+        },
+      },
+    },
   },
-}));
+  test: {
+    include: ['src/**/*.test.ts'],
+  },
+});

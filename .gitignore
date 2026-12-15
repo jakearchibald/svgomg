@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+.wrangler/
+codecs/brotli/src/
+.claude/skills/modern-web-guidance/
+.agents/skills/modern-web-guidance/

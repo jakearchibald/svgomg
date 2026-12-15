@@ -1,0 +1,146 @@
+import { computed, effect, signal } from '@preact/signals';
+import { compressedSize } from '../compress';
+import { getDimensions, optimize } from '../svgo';
+import type { OptimizeResult, SVGDimensions } from '../svgo/types';
+import KeyValCache from '../utils/KeyValCache';
+import { input, output } from './app';
+import { compression, settingsSnapshot, showOriginal } from './settings';
+
+/** Something the preview can render. */
+export interface RenderableSVG extends SVGDimensions {
+  markup: string;
+}
+
+const isAbort = (error: unknown) =>
+  error instanceof DOMException && error.name === 'AbortError';
+
+/** The input, once its dimensions are known. */
+export const inputSVG = signal<RenderableSVG | null>(null);
+
+effect(() => {
+  const current = input.value;
+  inputSVG.value = null;
+  if (!current) return;
+
+  const controller = new AbortController();
+  getDimensions(current.source, { signal: controller.signal })
+    .then((dimensions) => {
+      inputSVG.value = { markup: current.source, ...dimensions };
+    })
+    .catch((error) => {
+      if (isAbort(error)) return;
+      // Can't be parsed. The optimise step will report the error.
+      inputSVG.value = { markup: current.source, width: 300, height: 150 };
+    });
+  return () => controller.abort();
+});
+
+export const optimized = signal<OptimizeResult | null>(null);
+export const optimizeError = signal<string | null>(null);
+/** True while an optimisation is running. */
+export const optimizing = signal(false);
+
+const resultCache = new KeyValCache<string, OptimizeResult>(10);
+
+effect(() => {
+  const current = input.value;
+  const settings = settingsSnapshot.value;
+  if (!current) {
+    optimized.value = null;
+    return;
+  }
+
+  const cacheKey = JSON.stringify(settings);
+  const cached = resultCache.get(cacheKey);
+  if (cached) {
+    optimized.value = cached;
+    optimizeError.value = null;
+    return;
+  }
+
+  const controller = new AbortController();
+  optimizing.value = true;
+  optimize(current.source, settings, { signal: controller.signal })
+    .then((result) => {
+      resultCache.set(cacheKey, result);
+      optimized.value = result;
+      optimizeError.value = null;
+    })
+    .catch((error) => {
+      if (isAbort(error)) return;
+      optimized.value = null;
+      optimizeError.value = (error as Error).message;
+    })
+    .finally(() => {
+      if (!controller.signal.aborted) optimizing.value = false;
+    });
+  return () => controller.abort();
+});
+
+// Results are for a particular input, so they're useless once it changes.
+effect(() => {
+  input.value;
+  resultCache.clear();
+});
+
+// Publish the output for download, copy, and global shortcuts.
+effect(() => {
+  const result = optimized.value;
+  const current = input.value;
+  output.value =
+    result && current
+      ? { text: result.markup, filename: current.filename }
+      : null;
+});
+
+/** What the preview and code view show. */
+export const activeSVG = computed<RenderableSVG | null>(() => {
+  const result = optimized.value;
+  if (showOriginal.value || !result) return inputSVG.value;
+  return { markup: result.markup, width: result.width, height: result.height };
+});
+
+/** What the code view shows. */
+export const activeSource = computed(() => {
+  if (showOriginal.value) return input.value?.source ?? '';
+  return optimized.value?.markup ?? input.value?.source ?? '';
+});
+
+const sizeCache = new KeyValCache<string, number>(20);
+
+/** A signal of the compressed size of a text signal. */
+function sizeOf(text: () => string | null) {
+  const size = signal<number | null>(null);
+
+  effect(() => {
+    const value = text();
+    const format = compression.value;
+    if (value === null) {
+      size.value = null;
+      return;
+    }
+
+    const key = `${format}:${value}`;
+    const cached = sizeCache.get(key);
+    if (cached !== undefined) {
+      size.value = cached;
+      return;
+    }
+
+    const controller = new AbortController();
+    compressedSize(value, format, { signal: controller.signal })
+      .then((result) => {
+        sizeCache.set(key, result);
+        size.value = result;
+      })
+      .catch((error) => {
+        if (!isAbort(error)) console.error(error);
+      });
+    return () => controller.abort();
+  });
+
+  return size;
+}
+
+export const inputSize = sizeOf(() => input.value?.source ?? null);
+export const outputSize = sizeOf(() => optimized.value?.markup ?? null);

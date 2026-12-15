@@ -1,0 +1,71 @@
+.toasts {
+  /* Undo the popover defaults (centred, bordered box). */
+  inset: auto 0 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  padding: 16px;
+  background: none;
+  color: inherit;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.list {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(100%, 560px);
+  padding: 6px 8px 6px 16px;
+  border-radius: 4px;
+  background: #323232;
+  color: #fff;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.3);
+  transition: opacity 0.2s ease;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity 0.2s ease,
+      translate 0.2s ease;
+
+    @starting-style {
+      translate: 0 16px;
+    }
+  }
+}
+
+.message {
+  flex: 1;
+  padding: 8px 0;
+}
+
+.action {
+  all: unset;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 4px;
+  color: #8c9eff;
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 0.875rem;
+
+  &:hover,
+  &:focus-visible {
+    background: rgb(255 255 255 / 0.1);
+  }
+}

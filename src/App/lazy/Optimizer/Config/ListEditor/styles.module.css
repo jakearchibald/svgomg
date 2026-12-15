@@ -1,0 +1,172 @@
+.editor {
+  display: grid;
+  /* Otherwise the inputs' intrinsic widths can push rows past the panel. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.list {
+  --drop-marker-color: var(--accent);
+  /* The rows' offsetParent, so drag maths can use offsetTop. */
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &:empty {
+    display: none;
+  }
+
+  /* The drop marker: a ring at the start of a line, in the gap where the
+     dragged row will land. */
+  &[data-drop]::before,
+  &[data-drop]::after {
+    content: '';
+    position: absolute;
+    top: var(--drop-y);
+    z-index: 2;
+    pointer-events: none;
+    translate: 0 -50%;
+  }
+
+  &[data-drop]::before {
+    left: 0;
+    width: 8px;
+    height: 8px;
+    box-sizing: border-box;
+    border: 2px solid var(--drop-marker-color);
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  &[data-drop]::after {
+    left: 8px;
+    right: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--drop-marker-color);
+  }
+
+  @media (forced-colors: active) {
+    --drop-marker-color: Highlight;
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 6px;
+  background: #fff;
+  /* Room for the focus ring when a moved row is scrolled into view. */
+  scroll-margin-block: 8px;
+
+  /* The focus ring goes on the whole row, not just the handle. */
+  &:has(.handle:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  &.dragging {
+    position: relative;
+    /* Above the drop marker, but see-through enough to show it underneath. */
+    z-index: 3;
+    opacity: 0.85;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
+
+    @media (prefers-reduced-motion: no-preference) {
+      scale: 1.02;
+    }
+  }
+}
+
+.inputs {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+
+  & input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.handle,
+.remove {
+  all: unset;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+
+  & svg {
+    width: 18px;
+    fill: #8a8d96;
+  }
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background: #eceef4;
+
+    & svg {
+      fill: #333;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+.handle {
+  cursor: grab;
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  touch-action: none;
+
+  .dragging & {
+    cursor: grabbing;
+  }
+}
+
+.add {
+  all: unset;
+  justify-self: start;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--accent-tint);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+/* Holds the SVG, next to the ripple. */
+.icon {
+  display: contents;
+}

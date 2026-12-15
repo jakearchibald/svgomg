@@ -1,0 +1,138 @@
+.plugin {
+  &[hidden] {
+    display: none;
+  }
+
+  &.open {
+    background: var(--surface-sunken);
+    box-shadow:
+      inset 0 1px var(--divider),
+      inset 0 -1px var(--divider);
+  }
+}
+
+.header {
+  user-select: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding-right: 16px;
+}
+
+.name {
+  all: unset;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding-left: 8px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--text);
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    border-radius: 6px;
+  }
+
+  .off & {
+    color: var(--text-secondary);
+  }
+}
+
+.chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+
+  & svg {
+    display: block;
+    width: 100%;
+    fill: #8a8d96;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: rotate 0.15s ease;
+    }
+  }
+
+  [aria-expanded='true'] > & svg {
+    rotate: 90deg;
+  }
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.modified {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.problem {
+  margin: -4px 16px 8px 34px;
+  font-size: 0.75rem;
+  color: var(--error);
+}
+
+.hiddenSummary {
+  display: none;
+}
+
+.optionsInner {
+  --indent: 18px;
+  padding-bottom: 8px;
+}
+
+.description {
+  margin: 0 16px 4px calc(16px + var(--indent));
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+
+  & a {
+    color: var(--accent);
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: end;
+  padding: 0 16px;
+}
+
+.textButton {
+  all: unset;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--accent-tint);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+  }
+}
