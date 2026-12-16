@@ -1,14 +1,6 @@
 .config {
-  --accent: #3f51b5;
-  --accent-tint: rgb(63 81 181 / 0.1);
-  --text: #1d1d22;
-  --text-secondary: #62656f;
-  --divider: #e6e7ee;
-  --surface-sunken: #f6f7fa;
-  --error: #c62828;
-
   display: grid;
-  background: white;
+  background: var(--surface);
   position: relative;
   /* Keeps the z-indexes inside (sticky headings, scroll shadows, dragged
      rows) from layering over things outside the panel, like the menu. */
@@ -18,19 +10,22 @@
   color: var(--text);
   /* The intro (see intro.ts): slides in after the toolbar, from below on
      small screens, and from the side on wider ones. Reduced motion gets a
-     fade instead. */
-  animation: config-intro-fade 0.3s ease-out 0.05s backwards;
+     fade instead. Only while the optimiser has data-intro, since otherwise
+     resizing across 640px changes the animation, which runs it again. */
+  :global([data-intro]) & {
+    animation: config-intro-fade 0.3s ease-out 0.05s backwards;
 
-  @media (prefers-reduced-motion: no-preference) {
-    animation-name: config-intro-up;
+    @media (prefers-reduced-motion: no-preference) {
+      animation-name: config-intro-up;
 
-    @media (min-width: 640px) {
-      animation-name: config-intro-side;
+      @media (min-width: 640px) {
+        animation-name: config-intro-side;
+      }
     }
-  }
 
-  @media (min-width: 640px) and (max-width: 900px) {
-    animation-delay: 0.2s;
+    @media (min-width: 640px) and (max-width: 900px) {
+      animation-delay: 0.2s;
+    }
   }
 
   @media (min-width: 900px) {
@@ -72,17 +67,17 @@
     min-width: 0;
     height: 30px;
     padding: 4px 8px;
-    border: 1px solid #cfd2db;
+    border: 1px solid var(--border);
     border-radius: 6px;
-    background: #fff;
+    background: var(--surface);
     color: var(--text);
 
     &::placeholder {
-      color: #a0a3ad;
+      color: var(--placeholder);
     }
 
     &:hover:not(:disabled) {
-      border-color: #a9adb9;
+      border-color: var(--border-hover);
     }
 
     &:focus-visible {
@@ -121,7 +116,7 @@
   display: grid;
   grid-template-rows: max-content minmax(0, 1fr) max-content;
   min-height: 0;
-  background: white;
+  background: var(--surface);
   overflow: clip;
 
   @media (min-width: 900px) {
@@ -220,7 +215,7 @@
   justify-content: space-between;
   margin: 0;
   padding: 12px 16px 6px;
-  background: rgb(255 255 255 / 0.92);
+  background: var(--surface-translucent);
   backdrop-filter: blur(6px);
   font-size: 0.75rem;
   font-weight: 700;
@@ -273,7 +268,7 @@
   cursor: pointer;
   padding: 6px 12px;
   border-radius: 6px;
-  border: 1px solid #cfd2db;
+  border: 1px solid var(--border);
   color: var(--accent);
   font-size: 0.8125rem;
   font-weight: 600;

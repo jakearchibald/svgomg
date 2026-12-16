@@ -7,7 +7,7 @@
   padding: var(--gap);
   gap: var(--gap);
   border-radius: 8px;
-  background: #eceef4;
+  background: var(--surface-control);
   user-select: none;
 
   &:has(input:disabled) {
@@ -28,7 +28,7 @@
   display: grid;
   position: relative;
   cursor: pointer;
-  color: #444;
+  color: light-dark(#444, #c9cbd3);
 
   & input {
     position: absolute;
@@ -76,7 +76,7 @@
   gap: var(--gap);
   height: 100%;
   border-radius: 6px;
-  background: #fff;
+  background: var(--surface-selected);
   color: var(--accent);
   font-weight: 600;
   clip-path: inset(

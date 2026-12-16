@@ -29,8 +29,9 @@
   max-width: min(100%, 560px);
   padding: 6px 8px 6px 16px;
   border-radius: 4px;
-  background: #323232;
-  color: #fff;
+  /* Inverted, so it stands out in either theme. */
+  background: light-dark(#323232, #e3e4ea);
+  color: light-dark(#fff, #1d1d22);
   box-shadow: 0 3px 8px rgb(0 0 0 / 0.3);
   transition: opacity 0.2s ease;
 
@@ -59,13 +60,13 @@
   cursor: pointer;
   padding: 8px;
   border-radius: 4px;
-  color: #8c9eff;
+  color: light-dark(#8c9eff, #3f51b5);
   font-weight: 500;
   text-transform: uppercase;
   font-size: 0.875rem;
 
   &:hover,
   &:focus-visible {
-    background: rgb(255 255 255 / 0.1);
+    background: light-dark(rgb(255 255 255 / 0.1), rgb(0 0 0 / 0.08));
   }
 }

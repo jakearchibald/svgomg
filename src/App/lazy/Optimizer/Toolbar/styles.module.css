@@ -1,12 +1,16 @@
 .toolbar {
-  background-color: #3f51b5;
-  color: #fff;
+  background-color: var(--brand);
+  color: var(--on-brand);
   position: relative;
-  /* The intro (see intro.ts). Reduced motion gets a fade instead. */
-  animation: toolbar-intro-fade 0.2s ease-out backwards;
+  /* The intro (see intro.ts). Reduced motion gets a fade instead. Only
+     while the optimiser has data-intro, so it doesn't run again if the
+     reduced motion setting changes. */
+  :global([data-intro]) & {
+    animation: toolbar-intro-fade 0.2s ease-out backwards;
 
-  @media (prefers-reduced-motion: no-preference) {
-    animation-name: toolbar-intro-slide;
+    @media (prefers-reduced-motion: no-preference) {
+      animation-name: toolbar-intro-slide;
+    }
   }
 
   &::after {
@@ -27,7 +31,7 @@
 .toolbarContent {
   height: 48px;
   display: grid;
-  /* Matches the edit area's grid, so the background toggle lines up. */
+  /* Matches the edit area's grid, so the theme button lines up. */
   grid-template-columns: max-content 1fr max-content;
   align-items: center;
 }
@@ -58,6 +62,8 @@
   all: unset;
   cursor: pointer;
   width: 48px;
+  /* The full height of the toolbar, so the whole corner is a target. */
+  align-self: stretch;
   display: grid;
   justify-content: center;
   align-items: center;
@@ -66,17 +72,13 @@
     display: block;
     width: 24px;
     aspect-ratio: 1/1;
-    fill: #fff;
+    fill: currentColor;
   }
 
   &:focus-visible {
-    outline: 2px solid #fff;
+    outline: 2px solid currentColor;
     outline-offset: -6px;
     border-radius: 50%;
-  }
-
-  &[aria-pressed='true'] svg {
-    fill: #ffeb3b;
   }
 }
 
@@ -103,7 +105,7 @@
     position: absolute;
     inset: auto 0 0;
     height: 3px;
-    background: #fff;
+    background: currentColor;
     border-radius: 100px 100px 0 0;
   }
 }
@@ -117,6 +119,20 @@
   display: grid;
   align-content: center;
   margin: 0 20px;
+}
+
+/* The moon in the light theme (to switch to dark), and the sun in the dark.
+   A mask, so it's drawn in the text colour. */
+.themeIcon {
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  mask-image: light-dark(
+    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>'),
+    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z"/></svg>')
+  );
+  mask-size: contain;
+  mask-repeat: no-repeat;
 }
 
 /* Holds the SVG, next to the ripple. */

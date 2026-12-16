@@ -2,6 +2,10 @@
  * The intro, as in 1.x: the toolbar and settings slide in when the optimiser
  * first appears (CSS animations on mount), then the first SVG fades in. The
  * fade happens once, when that SVG has rendered, and never again.
+ *
+ * The CSS animations only apply while the optimiser has `data-intro`, which
+ * `endIntroWhenDone` removes once they've finished. Otherwise a media query
+ * changing an animation (e.g. resizing across 640px) would run it again.
  */
 
 let start: number | undefined;
@@ -10,6 +14,19 @@ let svgFaded = false;
 /** Call when the optimiser mounts. */
 export function startIntro(): void {
   start ??= performance.now();
+}
+
+/** Calls `end` once the intro's CSS animations within `root` have finished. */
+export async function endIntroWhenDone(root: HTMLElement, end: () => void) {
+  const intros = root
+    .getAnimations({ subtree: true })
+    .filter(
+      (animation) =>
+        animation instanceof CSSAnimation &&
+        animation.animationName.includes('intro'),
+    );
+  await Promise.allSettled(intros.map((animation) => animation.finished));
+  end();
 }
 
 /**

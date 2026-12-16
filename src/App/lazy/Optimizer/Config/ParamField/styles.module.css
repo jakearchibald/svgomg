@@ -7,7 +7,16 @@
   gap: 6px 16px;
   /* Rows span the full width, so ripples do too, with the content indented
      by the container's --indent. */
-  padding: 8px 16px 8px calc(16px + var(--indent, 0px));
+  padding: 8px 16px 8px calc(16px + var(--indent, 0px) + var(--nest, 0px));
+}
+
+/* A toggle group's fields, indented under its switch. */
+.group {
+  --nest: 16px;
+}
+
+.hiddenSummary {
+  display: none;
 }
 
 .toggle {
@@ -56,13 +65,165 @@
 .range {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+}
 
-  & input[type='range'] {
-    flex: 1;
-    min-width: 0;
+.slider {
+  --thumb: 14px;
+  /* Where the thumb's centre is, along the track. */
+  --thumb-x: calc(var(--thumb) / 2 + var(--progress) * (100% - var(--thumb)));
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+
+  & input {
+    appearance: none;
     margin: 0;
-    accent-color: var(--accent);
+    width: 100%;
+    height: 28px;
+    background: transparent;
+    cursor: pointer;
+    /* Filled up to the thumb. */
+    --track: linear-gradient(
+      to right,
+      var(--accent) var(--thumb-x),
+      var(--border) var(--thumb-x)
+    );
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  /* Each engine's pseudo-elements need their own rules, since a selector
+     list with one it doesn't know is dropped. */
+  & input::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--track);
+  }
+
+  & input::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--track);
+  }
+
+  & input::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc(2px - var(--thumb) / 2);
+    border: none;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  & input::-moz-range-thumb {
+    width: var(--thumb);
+    height: var(--thumb);
+    border: none;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  & input:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 5px var(--accent-tint);
+  }
+
+  & input:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 5px var(--accent-tint);
+  }
+
+  @media (forced-colors: active) {
+    & input {
+      forced-color-adjust: none;
+      --track: linear-gradient(
+        to right,
+        Highlight var(--thumb-x),
+        GrayText var(--thumb-x)
+      );
+    }
+
+    & input::-webkit-slider-thumb {
+      background: Highlight;
+    }
+
+    & input::-moz-range-thumb {
+      background: Highlight;
+    }
+  }
+}
+
+/* A teardrop whose point sits on the thumb. It grows out of the thumb while
+   the slider's being dragged or has keyboard focus. */
+.bubble {
+  --size: 28px;
+  position: absolute;
+  left: var(--thumb-x);
+  top: 50%;
+  width: var(--size);
+  height: var(--size);
+  /* From the top of the bubble to the thumb's centre. The point is size/√2
+     below the bubble's centre, so this puts it just inside the thumb. */
+  --to-thumb: calc(var(--size) * 1.42);
+  margin: calc(var(--to-thumb) * -1) 0 0 calc(var(--size) / -2);
+  transform-origin: 50% var(--to-thumb);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  scale: 0;
+  transition: scale 0.12s ease-in;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50% 50% 0 50%;
+    rotate: 45deg;
+    background: var(--accent);
+    /* It floats over the label above while it's showing. */
+    box-shadow: 1px 1px 4px rgb(0 0 0 / 0.25);
+  }
+
+  .slider:has(input:active, input:focus-visible) & {
+    scale: 1;
+    /* Overshoots a little, so it pops. */
+    transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  /* Reduced motion: a fade rather than growing. */
+  @media (prefers-reduced-motion: reduce) {
+    scale: 1;
+    opacity: 0;
+    transition: opacity 0.15s;
+
+    .slider:has(input:active, input:focus-visible) & {
+      scale: 1;
+      opacity: 1;
+      transition: opacity 0.15s;
+    }
+  }
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+
+    &::before {
+      background: Highlight;
+    }
+  }
+}
+
+.bubbleValue {
+  position: relative;
+  color: var(--on-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  @media (forced-colors: active) {
+    color: HighlightText;
   }
 }
 
@@ -70,25 +231,12 @@
   opacity: 0.4;
 }
 
-/* Text stays readable: the value still applies, it's just inherited. */
-.output.dimmed {
-  opacity: 1;
-  color: var(--text-secondary);
-}
-
-.output {
-  min-width: 4ch;
-  text-align: end;
-  font-size: 0.875rem;
-  font-variant-numeric: tabular-nums;
-}
-
 .auto {
   all: unset;
   cursor: pointer;
   padding: 3px 8px;
   border-radius: 999px;
-  border: 1px solid #c9ccd6;
+  border: 1px solid var(--border);
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-secondary);
@@ -96,7 +244,7 @@
   &[aria-pressed='true'] {
     border-color: var(--accent);
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
   }
 
   &:focus-visible {

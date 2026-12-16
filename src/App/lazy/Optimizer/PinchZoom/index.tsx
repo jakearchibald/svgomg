@@ -1,6 +1,11 @@
 import type { FunctionComponent } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { useComputed, useSignal } from '@preact/signals';
+import {
+  useComputed,
+  useSignal,
+  useSignalEffect,
+  type ReadonlySignal,
+} from '@preact/signals';
 
 import * as styles from './styles.module.css';
 import PointerTracker from '../../../../utils/PointerTracker';
@@ -47,9 +52,38 @@ interface ApplyChangeOpts {
   y?: number;
 }
 
-interface Props {}
+interface Size {
+  width: number;
+  height: number;
+}
 
-const PinchZoom: FunctionComponent<Props> = ({ children }) => {
+/** Portion of the area that content can fill when first shown. */
+const FIT_PORTION = 0.8;
+
+/**
+ * The starting scale for content of `size` in an area of `bounds`. Content
+ * too big for the area is scaled down to fit. Small content is scaled up
+ * to at least half that, so icons aren't tiny, but content that's already a
+ * comfortable size stays at 1.
+ */
+function initialScale(size: Size, bounds: Size): number {
+  const fit = Math.min(
+    (bounds.width * FIT_PORTION) / size.width,
+    (bounds.height * FIT_PORTION) / size.height,
+  );
+  return fit < 1 ? fit : Math.max(1, fit / 2);
+}
+
+interface Props {
+  hidden?: ReadonlySignal<boolean>;
+  /**
+   * The content's natural size. Whenever this changes to a new object, zoom
+   * and pan start again, at a scale that suits the size.
+   */
+  fit?: ReadonlySignal<Size | null>;
+}
+
+const PinchZoom: FunctionComponent<Props> = ({ children, hidden, fit }) => {
   const boundsRef = useRef<HTMLDivElement>(null);
   const originRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -57,6 +91,19 @@ const PinchZoom: FunctionComponent<Props> = ({ children }) => {
     x: 0,
     y: 0,
     scale: 1,
+  });
+
+  const fitted = useRef<Size | null>(null);
+
+  useSignalEffect(() => {
+    const size = fit?.value;
+    // While hidden, the area can't be measured, so this waits until it's
+    // shown.
+    if (!size || hidden?.value || size === fitted.current) return;
+    const bounds = boundsRef.current!.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    fitted.current = size;
+    transform.value = { x: 0, y: 0, scale: initialScale(size, bounds) };
   });
 
   const moverStyle = useComputed(
@@ -227,7 +274,7 @@ const PinchZoom: FunctionComponent<Props> = ({ children }) => {
   }, []);
 
   return (
-    <div ref={boundsRef} class={styles.pinchZoom}>
+    <div ref={boundsRef} class={styles.pinchZoom} hidden={hidden}>
       <div ref={originRef} class={styles.origin}>
         <div style={moverStyle} class={styles.mover}>
           <div ref={contentRef} class={styles.content}>

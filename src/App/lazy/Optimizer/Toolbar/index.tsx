@@ -1,19 +1,35 @@
-import type { FunctionComponent } from 'preact';
+import type { FunctionComponent, TargetedMouseEvent } from 'preact';
 import { useComputed } from '@preact/signals';
 
 import * as styles from './styles.module.css';
 import Rippler from '../../../Rippler';
-import {
-  activeTab,
-  darkBackground,
-  showMenu,
-  type TabName,
-} from '../../../../state/app';
+import { activeTab, showMenu, type TabName } from '../../../../state/app';
+import { theme, toggleTheme } from '../../../../state/theme';
+import { startViewTransition } from '../../../../utils/viewTransition';
 
 const tabNames: TabName[] = ['Image', 'Markup'];
 
 const menuSVG = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>`;
-const bgSVG = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>`;
+
+/**
+ * Switches theme in a view transition, revealing the new theme in a circle
+ * that grows from the button (the CSS is in index.css).
+ */
+function onThemeClick(event: TargetedMouseEvent<HTMLButtonElement>) {
+  const rect = event.currentTarget.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  // Far enough to reach the furthest corner of the viewport.
+  const radius = Math.hypot(
+    Math.max(x, innerWidth - x),
+    Math.max(y, innerHeight - y),
+  );
+  const { style } = document.documentElement;
+  style.setProperty('--reveal-x', `${x}px`);
+  style.setProperty('--reveal-y', `${y}px`);
+  style.setProperty('--reveal-r', `${radius}px`);
+  startViewTransition({ types: ['theme-change'], update: toggleTheme });
+}
 
 interface TabProps {
   name: TabName;
@@ -46,6 +62,10 @@ interface Props {
 }
 
 const Toolbar: FunctionComponent<Props> = ({ onTabChange }) => {
+  const themeLabel = useComputed(() =>
+    theme.value === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
+  );
+
   return (
     <div class={styles.toolbar}>
       <div class={styles.toolbarContent}>
@@ -69,14 +89,12 @@ const Toolbar: FunctionComponent<Props> = ({ onTabChange }) => {
         <button
           class={styles.iconBtn}
           type="button"
-          title="Preview on a dark background"
-          aria-pressed={darkBackground}
-          onClick={() => (darkBackground.value = !darkBackground.value)}
+          title={themeLabel}
+          aria-label={themeLabel}
+          onClick={onThemeClick}
         >
-          <span
-            class={styles.icon}
-            dangerouslySetInnerHTML={{ __html: bgSVG }}
-          />
+          {/* The moon in the light theme, the sun in the dark (see CSS). */}
+          <span class={styles.themeIcon} />
           <Rippler />
         </button>
       </div>

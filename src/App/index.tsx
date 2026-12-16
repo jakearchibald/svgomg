@@ -7,13 +7,7 @@ import MainMenu from './MainMenu';
 import FileDrop from './FileDrop';
 import CheckeredBG from './CheckeredBG';
 import Toasts from './Toasts';
-import {
-  darkBackground,
-  input,
-  openSVG,
-  setBeforeOpen,
-  showMenu,
-} from '../state/app';
+import { input, openSVG, setBeforeOpen, showMenu } from '../state/app';
 
 type OptimizerComponent = typeof import('./lazy/Optimizer').default;
 
@@ -55,7 +49,7 @@ const App: FunctionComponent = () => {
 
   return (
     <>
-      <CheckeredBG dark={darkBackground} />
+      <CheckeredBG />
       <Show when={optimizer}>
         {(Component) => <Component inert={showMenu} />}
       </Show>

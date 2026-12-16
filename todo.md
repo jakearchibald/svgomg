@@ -1,5 +1,5 @@
-- Up to "Clean up IDs" in the plugin check.
 - Check copy-and-paste from the code view in Firefox and Safari. I could only check selection text, and Firefox's version of that doesn't match what the clipboard gets.
 - Safari's brotli effort hasn't been measured.
-- Analytics: set CF_BEACON_TOKEN when releasing, or turn on automatic Web Analytics for the domain in the Cloudflare dashboard.
-- Dark mode
+- Analytics: set CF_BEACON_TOKEN when releasing, or turn on automatic Web Analytics for the domain in the Cloudflare dashboard. - How does this work with service worker?
+- How do release notes work?
+- Optimise icons

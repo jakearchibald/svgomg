@@ -11,23 +11,31 @@ interface Props {
 const FileDrop: FunctionComponent<Props> = ({ onDrop }) => {
   const dragOver = useSignal(false);
   const inert = useComputed(() => !dragOver.value);
-  const style = useComputed(() => (dragOver.value ? 'opacity: 1' : ''));
+  // While it's showing, it's the drop target, so the pointer isn't crossing
+  // elements underneath (and firing more dragenter/dragleave events).
+  const style = useComputed(() =>
+    dragOver.value ? 'opacity: 1; pointer-events: auto' : '',
+  );
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-
-    document.addEventListener(
-      'dragover',
-      (event) => {
-        event.preventDefault();
-      },
-      { signal },
-    );
+    // dragenter and dragleave fire for every element the pointer crosses, so
+    // count them; it's over the page while the count is above 0.
+    let depth = 0;
+    // Only file drags, not text or links dragged within the page.
+    const hasFiles = (event: DragEvent) =>
+      event.dataTransfer?.types.includes('Files') ?? false;
+    const reset = () => {
+      depth = 0;
+      dragOver.value = false;
+    };
 
     document.addEventListener(
       'dragenter',
-      () => {
+      (event) => {
+        if (!hasFiles(event)) return;
+        depth++;
         dragOver.value = true;
       },
       { signal },
@@ -35,8 +43,21 @@ const FileDrop: FunctionComponent<Props> = ({ onDrop }) => {
 
     document.addEventListener(
       'dragleave',
-      () => {
-        dragOver.value = false;
+      (event) => {
+        if (!hasFiles(event)) return;
+        depth = Math.max(0, depth - 1);
+        if (depth === 0) dragOver.value = false;
+      },
+      { signal },
+    );
+
+    document.addEventListener(
+      'dragover',
+      (event) => {
+        if (!hasFiles(event)) return;
+        // Allows dropping.
+        event.preventDefault();
+        event.dataTransfer!.dropEffect = 'copy';
       },
       { signal },
     );
@@ -44,12 +65,12 @@ const FileDrop: FunctionComponent<Props> = ({ onDrop }) => {
     document.addEventListener(
       'drop',
       (event) => {
+        if (!hasFiles(event)) return;
         event.preventDefault();
-
+        // There's no dragleave after a drop.
+        reset();
         const file = event.dataTransfer!.files[0];
-        if (!file) return;
-
-        onDrop(file);
+        if (file) onDrop(file);
       },
       { signal },
     );

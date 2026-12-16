@@ -41,10 +41,19 @@ export const optimizeError = signal<string | null>(null);
 export const optimizing = signal(false);
 
 const resultCache = new KeyValCache<string, OptimizeResult>(10);
+/** The input the cached results are for. */
+let cachedInput: unknown = null;
 
 effect(() => {
   const current = input.value;
   const settings = settingsSnapshot.value;
+  // Results are for a particular input. This is cleared here rather than in
+  // a separate effect, which could run after this one and let a new input
+  // pick up the previous input's result.
+  if (current !== cachedInput) {
+    resultCache.clear();
+    cachedInput = current;
+  }
   if (!current) {
     optimized.value = null;
     return;
@@ -75,12 +84,6 @@ effect(() => {
       if (!controller.signal.aborted) optimizing.value = false;
     });
   return () => controller.abort();
-});
-
-// Results are for a particular input, so they're useless once it changes.
-effect(() => {
-  input.value;
-  resultCache.clear();
 });
 
 // Publish the output for download, copy, and global shortcuts.

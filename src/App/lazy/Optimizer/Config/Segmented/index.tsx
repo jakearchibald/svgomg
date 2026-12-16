@@ -7,7 +7,7 @@ import * as styles from './styles.module.css';
 type Value = string | number | boolean;
 
 interface Props {
-  options: { value: Value; label: string }[];
+  options: { value: Value; label: string; title?: string }[];
   value: ReadonlySignal<Value | null>;
   onChange: (value: Value) => void;
   label: string;
@@ -21,7 +21,7 @@ const Option: FunctionComponent<{
   onChange: Props['onChange'];
   disabled?: Props['disabled'];
 }> = ({ name, option, value, onChange, disabled }) => (
-  <label class={styles.option}>
+  <label class={styles.option} title={option.title}>
     <input
       type="radio"
       name={name}

@@ -84,6 +84,15 @@ function scrollParent(element: HTMLElement): HTMLElement | null {
   return null;
 }
 
+/**
+ * Resolves in the next frame's rendering step, before it paints. Preact's
+ * renders (microtasks) have happened by then, and nothing has been painted
+ * since the current task, so FLIP animations started here don't flicker.
+ * afterRender's setTimeout can run after a paint.
+ */
+const beforeNextPaint = () =>
+  new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
 const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), max);
 
@@ -109,6 +118,8 @@ const ListEditor: FunctionComponent<Props> = ({
   const listRef = useRef<HTMLUListElement>(null);
   const items = useSignal<Item[]>([]);
   const draggingKey = useSignal<number | null>(null);
+  /** A dropped row, which stays above the others while it slides into place. */
+  const landingKey = useSignal<number | null>(null);
   const drag = useRef<Drag | null>(null);
   const emptyRecord = () =>
     Object.fromEntries((fields ?? []).map((field) => [field.name, '']));
@@ -165,7 +176,7 @@ const ListEditor: FunctionComponent<Props> = ({
       ]),
     );
     change();
-    await afterRender();
+    await beforeNextPaint();
     // Scrolling happens before measuring, so the rows animate from where they
     // were on screen.
     afterChange?.();
@@ -336,6 +347,9 @@ const ListEditor: FunctionComponent<Props> = ({
     const { row, key } = current;
     const startRects = new Map([[row, row.getBoundingClientRect()]]);
     row.style.translate = '';
+    // It settles (scale, shadow) while it slides, rather than after.
+    draggingKey.value = null;
+    landingKey.value = key;
 
     const from = indexOf(key);
     const to =
@@ -351,8 +365,7 @@ const ListEditor: FunctionComponent<Props> = ({
           `Move of ${itemText(items.peek()[from].value.peek())} cancelled.`,
         );
     }
-    // Stay raised until it lands, unless it's already been grabbed again.
-    if (!drag.current) draggingKey.value = null;
+    if (landingKey.peek() === key) landingKey.value = null;
   };
 
   const onHandlePointerDown = (event: PointerEvent, key: number) => {
@@ -454,7 +467,9 @@ const ListEditor: FunctionComponent<Props> = ({
                 class={useComputed(() =>
                   draggingKey.value === item.key
                     ? `${styles.row} ${styles.dragging}`
-                    : styles.row,
+                    : landingKey.value === item.key
+                      ? `${styles.row} ${styles.landing}`
+                      : styles.row,
                 )}
               >
                 {ordered && (

@@ -23,10 +23,12 @@ import {
   compression,
   globalSettings,
   pluginSettings,
+  previewAs,
   resetAll,
   settingsSnapshot,
   showOriginal,
   undoReset,
+  type PreviewMode,
 } from '../../../../state/settings';
 import { showToast } from '../../../../state/toasts';
 
@@ -34,6 +36,19 @@ const compressionOptions: { value: Compression; label: string }[] = [
   { value: 'none', label: 'None' },
   { value: 'gzip', label: 'gzip' },
   { value: 'brotli', label: 'brotli' },
+];
+
+const previewOptions: { value: PreviewMode; label: string; title: string }[] = [
+  {
+    value: 'html',
+    label: 'HTML',
+    title: 'As inline <svg> in an HTML page',
+  },
+  {
+    value: 'xml',
+    label: 'XML',
+    title: 'As an SVG file, as in <img>, CSS, or opened directly',
+  },
 ];
 
 const presetPlugins = pluginSchemas.filter((s) => s.inPresetDefault);
@@ -149,6 +164,15 @@ const Config: FunctionComponent = () => {
                   options={compressionOptions}
                   value={compression}
                   onChange={(v) => (compression.value = v as Compression)}
+                />
+              </div>
+              <div class={styles.topRow}>
+                <span>Preview as</span>
+                <Segmented
+                  label="How the preview parses the SVG"
+                  options={previewOptions}
+                  value={previewAs}
+                  onChange={(v) => (previewAs.value = v as PreviewMode)}
                 />
               </div>
             </section>

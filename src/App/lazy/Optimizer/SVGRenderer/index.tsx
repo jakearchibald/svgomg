@@ -1,10 +1,20 @@
 import type { FunctionComponent } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { useComputed, type ReadonlySignal } from '@preact/signals';
+import {
+  useComputed,
+  useSignalEffect,
+  type ReadonlySignal,
+} from '@preact/signals';
 
 import * as styles from './styles.module.css';
 import type { RenderableSVG } from '../../../../state/optimize';
+import { previewAs } from '../../../../state/settings';
 import { fadeInFirstSVG, svgIntroPending } from '../intro';
+
+// The SVG keeps its own sizing, as it would inline. display: block stops the
+// inline baseline gap adding to its height.
+const htmlPrefix =
+  '<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden}body>svg{display:block}</style>';
 
 interface Props {
   svg: ReadonlySignal<RenderableSVG>;
@@ -14,6 +24,11 @@ interface Props {
  * Renders in a sandboxed iframe with an opaque origin. Scripts are allowed,
  * since some SVGs use them for animation or interaction, but they can't reach
  * this page.
+ *
+ * The previewAs setting picks the parser. 'html' wraps the SVG in an HTML
+ * page, as if inlined. 'xml' loads it as its own document (image/svg+xml), as
+ * in <img> or opened directly. They can differ: the HTML parser only knows
+ * the xlink: prefix, so something like x:href only works as XML.
  */
 const SVGRenderer: FunctionComponent<Props> = ({ svg }) => {
   const width = useComputed(() => Math.ceil(svg.value.width));
@@ -35,11 +50,16 @@ const SVGRenderer: FunctionComponent<Props> = ({ svg }) => {
     return () => iframe.removeEventListener('load', onLoad);
   }, []);
 
-  const srcDoc = useComputed(
-    () =>
-      '<!DOCTYPE html><style>html,body{margin:0;height:100%;overflow:hidden}svg{display:block;width:100%;height:100%}</style>' +
-      svg.value.markup,
-  );
+  useSignalEffect(() => {
+    const { markup } = svg.value;
+    const blob =
+      previewAs.value === 'html'
+        ? new Blob([htmlPrefix, markup], { type: 'text/html' })
+        : new Blob([markup], { type: 'image/svg+xml' });
+    const url = URL.createObjectURL(blob);
+    iframeRef.current!.src = url;
+    return () => URL.revokeObjectURL(url);
+  });
 
   return (
     <iframe
@@ -47,7 +67,6 @@ const SVGRenderer: FunctionComponent<Props> = ({ svg }) => {
       class={styles.iframe}
       width={width}
       height={height}
-      srcDoc={srcDoc}
       sandbox="allow-scripts"
       title="Preview"
     />

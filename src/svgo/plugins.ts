@@ -352,7 +352,7 @@ const presetDefaultPlugins: PluginSchema[] = [
         label: 'Preserve',
         description: 'IDs to leave untouched.',
         default: [],
-        placeholder: 'my-id',
+        placeholder: 'element-id',
       },
       preservePrefixes: {
         type: 'stringList',
@@ -751,12 +751,35 @@ const presetDefaultPlugins: PluginSchema[] = [
         default: true,
       },
       makeArcs: {
-        type: 'json',
+        type: 'toggleGroup',
         label: 'Make arcs',
         description:
-          "Convert curves to arcs where they're close enough. threshold is the rounding error coefficient, tolerance is a percentage of the radius.",
+          "Convert curves to arcs where they're close enough. A curve must pass both limits.",
+        // Off is `false`, which SVGO's types don't list, but it checks
+        // `if (makeArcs)`.
         default: { threshold: 2.5, tolerance: 0.5 },
-        placeholder: '{ "threshold": 2.5, "tolerance": 0.5 }',
+        fields: {
+          threshold: {
+            type: 'number',
+            label: 'Threshold',
+            description:
+              'How far a curve can stray from an arc, as a multiple of the rounding error at the current precision.',
+            default: 2.5,
+            min: 0,
+            max: 10,
+            step: 0.5,
+          },
+          tolerance: {
+            type: 'number',
+            label: 'Tolerance',
+            description:
+              "How far a curve can stray from an arc, as a percentage of the arc's radius.",
+            default: 0.5,
+            min: 0,
+            max: 5,
+            step: 0.25,
+          },
+        },
       },
       straightCurves: {
         type: 'boolean',
@@ -1016,11 +1039,13 @@ const presetDefaultPlugins: PluginSchema[] = [
       xmlnsOrder: {
         type: 'enum',
         label: 'Namespace order',
-        description: 'Where to put xmlns attributes.',
+        description:
+          'Whether xmlns attributes go first, or are sorted alphabetically with the rest.',
         default: 'front',
+        // Short labels, so the segmented control leaves room for the text.
         options: [
-          { value: 'front', label: 'Front' },
-          { value: 'alphabetical', label: 'Alphabetical' },
+          { value: 'front', label: 'First' },
+          { value: 'alphabetical', label: 'A–Z' },
         ],
       },
     },
@@ -1089,7 +1114,7 @@ const otherPlugins: PluginSchema[] = [
         type: 'stringList',
         label: 'Class names',
         default: [],
-        placeholder: 'icon',
+        placeholder: 'element-class',
         ordered: true,
       },
     },
@@ -1204,8 +1229,9 @@ const otherPlugins: PluginSchema[] = [
         description:
           'Each rule removes attributes (separated by spaces or commas) from elements matching its selector.',
         fields: {
-          selector: { label: 'Selector', placeholder: "[fill='#00ff00']" },
-          attributes: { label: 'Attributes', placeholder: 'fill stroke' },
+          // In the order the description reads: remove these, from these.
+          attributes: { label: 'Attributes', placeholder: 'attributes' },
+          selector: { label: 'Selector', placeholder: 'selector' },
         },
         default: [],
       },
@@ -1284,13 +1310,13 @@ const otherPlugins: PluginSchema[] = [
         type: 'stringList',
         label: 'IDs',
         default: [],
-        placeholder: 'elementId',
+        placeholder: 'element-id',
       },
       class: {
         type: 'stringList',
         label: 'Class names',
         default: [],
-        placeholder: 'elementClass',
+        placeholder: 'element-class',
       },
     },
     toSVGOParams: (values) => ({

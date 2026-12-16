@@ -79,6 +79,17 @@ export interface ObjectListParam extends ParamBase {
 }
 
 /**
+ * A feature that can be switched off (`false`), or on with some numeric
+ * settings, like convertPathData's `makeArcs`. Shown as a switch that
+ * reveals a field for each setting.
+ */
+export interface ToggleGroupParam extends ParamBase {
+  type: 'toggleGroup';
+  fields: Record<string, NumberParam & { default: number }>;
+  default: Record<string, number> | false;
+}
+
+/**
  * Free-form JSON, for params with nested structures that don't deserve a
  * dedicated UI (e.g. `removeAttributesBySelector.selectors`). The audience is
  * developers, so a JSON field is acceptable.
@@ -96,6 +107,7 @@ export type ParamSchema =
   | StringParam
   | StringListParam
   | ObjectListParam
+  | ToggleGroupParam
   | JSONParam;
 
 export type ParamValues = Record<string, JSONValue>;

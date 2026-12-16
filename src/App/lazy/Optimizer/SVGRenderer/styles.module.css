@@ -1,4 +1,8 @@
 .iframe {
   border: none;
+  /* The SVG's document is light (no color-scheme). If the iframe's scheme
+     differed, browsers would paint an opaque backdrop behind it, hiding the
+     checkerboard in the dark theme. */
+  color-scheme: light;
   display: block;
 }

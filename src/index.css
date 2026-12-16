@@ -1,3 +1,67 @@
+/* Theme colours. Each is a light-dark() pair, picked by color-scheme: the
+   system's preference, unless the user chose a theme (data-theme, set by
+   state/theme.ts, and before the first paint by a script in index.html). */
+:root {
+  color-scheme: light dark;
+
+  --brand: light-dark(#3f51b5, #2a3270);
+  --brand-busy: light-dark(#5c6bc0, #3a4590);
+  --on-brand: #fff;
+  --accent: light-dark(#3f51b5, #9fa8ff);
+  --accent-tint: light-dark(rgb(63 81 181 / 0.1), rgb(159 168 255 / 0.14));
+  --on-accent: light-dark(#fff, #10163f);
+  --surface: light-dark(#fff, #1f2026);
+  --surface-translucent: light-dark(
+    rgb(255 255 255 / 0.92),
+    rgb(31 32 38 / 0.92)
+  );
+  --surface-sunken: light-dark(#f6f7fa, #18191e);
+  --surface-control: light-dark(#eceef4, #2e3038);
+  --surface-selected: light-dark(#fff, #464955);
+  --hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
+  --text: light-dark(#1d1d22, #e6e7ec);
+  --text-secondary: light-dark(#62656f, #a4a7b2);
+  --divider: light-dark(#e6e7ee, #33353d);
+  --border: light-dark(#cfd2db, #4a4d58);
+  --border-hover: light-dark(#a9adb9, #6c707d);
+  --placeholder: light-dark(#a0a3ad, #737783);
+  --icon: light-dark(#8a8d96, #8f929c);
+  --icon-hover: light-dark(#333, #e6e7ec);
+  --switch-off: light-dark(#c3c6d1, #4d505b);
+  --error: light-dark(#c62828, #ff8a80);
+  /* Behind the preview. Dark enough in the dark theme to show light images. */
+  --preview-bg: light-dark(#f2f2f2, #414141);
+
+  &[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  &[data-theme='dark'] {
+    color-scheme: dark;
+  }
+}
+
+/* Switching theme reveals the new one in a circle growing from the theme
+   button (see Toolbar), which sets where it starts and how big it ends. */
+:root:active-view-transition-type(theme-change) {
+  &::view-transition-old(root) {
+    animation: none;
+  }
+
+  &::view-transition-new(root) {
+    animation: theme-reveal 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
+  }
+  to {
+    clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y));
+  }
+}
+
 html,
 body {
   height: 100%;
@@ -45,6 +109,11 @@ textarea {
 
 .app-output {
   height: 100%;
+  /* The containing block for the absolutely positioned layers (menu, drop
+     overlay, toasts), so this clips them. Otherwise the menu's shadow, which
+     overhangs the viewport, would make the page scrollable, and
+     scrollIntoView could scroll it. */
+  position: relative;
   overflow: hidden;
   display: grid;
 }

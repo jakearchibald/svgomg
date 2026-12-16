@@ -39,7 +39,7 @@
     box-sizing: border-box;
     border: 2px solid var(--drop-marker-color);
     border-radius: 50%;
-    background: #fff;
+    background: var(--surface);
   }
 
   &[data-drop]::after {
@@ -60,9 +60,18 @@
   align-items: center;
   gap: 2px;
   border-radius: 6px;
-  background: #fff;
+  background: var(--surface);
   /* Room for the focus ring when a moved row is scrolled into view. */
   scroll-margin-block: 8px;
+
+  /* Rising and landing ease, rather than snapping. Landing matches the
+     move animation in ListEditor, so they finish together. */
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      scale 200ms cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 200ms cubic-bezier(0.2, 0, 0, 1),
+      opacity 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
 
   /* The focus ring goes on the whole row, not just the handle. */
   &:has(.handle:focus-visible) {
@@ -70,10 +79,15 @@
     outline-offset: 2px;
   }
 
-  &.dragging {
+  &.dragging,
+  &.landing {
     position: relative;
-    /* Above the drop marker, but see-through enough to show it underneath. */
+    /* Above the drop marker and the other rows. */
     z-index: 3;
+  }
+
+  &.dragging {
+    /* See-through enough to show the drop marker underneath. */
     opacity: 0.85;
     box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
 
@@ -107,15 +121,15 @@
 
   & svg {
     width: 18px;
-    fill: #8a8d96;
+    fill: var(--icon);
   }
 
   &:hover:not(:disabled),
   &:focus-visible {
-    background: #eceef4;
+    background: var(--surface-control);
 
     & svg {
-      fill: #333;
+      fill: var(--icon-hover);
     }
   }
 

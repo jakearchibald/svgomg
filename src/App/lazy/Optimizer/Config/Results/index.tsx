@@ -53,20 +53,30 @@ const Results: FunctionComponent = () => {
     return `${formatSize(before)} → ${formatSize(after)}`;
   });
 
-  const percent = useComputed(() => {
+  /** How much smaller or bigger the output is, as a percentage of the input. */
+  const change = useComputed(() => {
     const before = inputSize.value;
     const after = outputSize.value;
-    if (optimizeError.value || !before || after === null) return '';
-    return `${Math.round((after / before) * 100)}%`;
+    if (optimizeError.value || !before || after === null) return null;
+    const percent = Math.round((Math.abs(after - before) / before) * 100);
+    return {
+      bigger: after > before,
+      // Rounding can make a small change look like none, so the arrow
+      // follows the sizes rather than the rounded percentage.
+      arrow: after < before ? '↓' : after > before ? '↑' : '',
+      percent: `${percent}%`,
+      words:
+        after === before
+          ? 'the same size'
+          : `${percent}% ${after < before ? 'smaller' : 'bigger'}`,
+    };
   });
 
-  const percentClass = useComputed(() => {
-    const before = inputSize.value ?? 0;
-    const after = outputSize.value ?? 0;
-    return after > before
+  const percentClass = useComputed(() =>
+    change.value?.bigger
       ? `${styles.percent} ${styles.bigger}`
-      : styles.percent;
-  });
+      : styles.percent,
+  );
 
   // Announce the result once it settles, rather than on every change (such as
   // each step while dragging a slider).
@@ -74,8 +84,8 @@ const Results: FunctionComponent = () => {
     if (optimizing.value) return;
     const message = optimizeError.value
       ? summary.value
-      : percent.value &&
-        `Optimised size ${summary.value}, ${percent.value} of the original.`;
+      : change.value &&
+        `Optimised size ${summary.value}, ${change.value.words}.`;
     if (!message) return;
     const timeout = setTimeout(() => announce(message), 1000);
     return () => clearTimeout(timeout);
@@ -97,7 +107,17 @@ const Results: FunctionComponent = () => {
       <div class={styles.sizes}>
         <span class={styles.label}>{label}</span>
         <span class={styles.summary}>
-          {summary} <span class={percentClass}>{percent}</span>
+          {summary}{' '}
+          <span class={percentClass}>
+            {/* The arrow is for sight; the hidden words say the same. */}
+            <span aria-hidden="true">
+              {useComputed(() => change.value?.arrow ?? '')}{' '}
+              {useComputed(() => change.value?.percent ?? '')}
+            </span>
+            <span class={styles.visuallyHidden}>
+              {useComputed(() => change.value?.words ?? '')}
+            </span>
+          </span>
         </span>
       </div>
       <button

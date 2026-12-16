@@ -134,3 +134,21 @@ test('default transform precision applies to plugins that inherit', async () => 
     optimize(decimals, buildSVGOConfig(snapshot)).data,
   );
 });
+
+test('makeArcs can be switched off', async () => {
+  // A quarter circle as a cubic curve. At precision 1 it's close enough to
+  // become an arc.
+  const curve =
+    '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 100C55.228 100 100 55.228 100 0"/></svg>';
+  const snapshot = defaultSnapshot();
+  snapshot.global.floatPrecision = 1;
+  expect(optimize(curve, buildSVGOConfig(snapshot)).data).toMatch(/d="[^"]*A/);
+
+  snapshot.plugins.convertPathData.params.makeArcs = false;
+  const file = buildConfigFile(snapshot);
+  expect(file).toContain('makeArcs: false');
+
+  const fromApp = optimize(curve, buildSVGOConfig(snapshot)).data;
+  expect(fromApp).not.toMatch(/d="[^"]*[aA]/);
+  expect(optimize(curve, await loadConfigFile(file)).data).toBe(fromApp);
+});

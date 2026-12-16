@@ -20,6 +20,7 @@ Run typecheck, test and build before saying a change is done.
 - Use the `modern-web-guidance` skill for HTML, CSS and client-side JS work.
 - Expose every SVGO option, including plugin params. Plugin options expand inline under each plugin's toggle.
 - Size can be measured with no compression, gzip or brotli. gzip uses `CompressionStream`. brotli uses `CompressionStream` where supported, else our wasm encoder (quality 11). The default is brotli where `CompressionStream` supports it and gzip elsewhere, so the wasm (about 210kB) only loads if chosen; the choice is only stored if it differs from that default.
+- The preview can parse the SVG as HTML (as if inlined; the default) or XML (as an SVG file). They differ, e.g. on namespace prefixes.
 - Code view: Prism with the Okaidia-style colours from 1.x. Long lines wrap, keeping their indentation, and copying keeps the indentation.
 - Preact with signals. Avoid reading `.value` during render: pass signals straight to text and attributes, and use `Show`/`For` from `@preact/signals/utils` or a small child component when structure depends on a signal.
 - A static prerender gives a usable page before JS: the full menu, where Open SVG (native file input) and Paste work, and Demo clicks are recorded by an inline script in `index.html`. `MainMenu` picks all three up when its JS starts.
@@ -54,4 +55,5 @@ Run typecheck, test and build before saying a change is done.
 - **Comments** say why. Plain, direct English, British spelling in prose (identifiers like `color` follow the web platform).
 - Erasable TypeScript only: no enums (use `as const` objects) and no parameter properties. `verbatimModuleSyntax` is on, so use `import type` for types.
 - CSS modules for components (`*.module.css`, camelCase class names). Use `:global(.x)` per selector; a `:global { … }` block is silently dropped.
+- Example IDs and class names in the UI (placeholders, help text) and docs are kebab-case, like `element-id` and `element-class`, never camelCase. (CSS module class names in our own code are camelCase, so they can be used as `styles.fooBar`.)
 - Prettier with single quotes.

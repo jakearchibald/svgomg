@@ -3,17 +3,10 @@
   inset: 0;
 }
 
-.lightBackground {
+.background {
   position: absolute;
   inset: 0;
-  background: #f2f2f2;
-}
-
-.darkBackground {
-  position: absolute;
-  inset: 0;
-  background: #414141;
-  transition: opacity 0.2s ease-in-out;
+  background: var(--preview-bg);
 }
 
 .pattern {

@@ -1,6 +1,11 @@
 import type { FunctionComponent } from 'preact';
-import { useEffect } from 'preact/hooks';
-import { useComputed, type ReadonlySignal, type Signal } from '@preact/signals';
+import { useEffect, useRef } from 'preact/hooks';
+import {
+  useComputed,
+  useSignal,
+  type ReadonlySignal,
+  type Signal,
+} from '@preact/signals';
 import { Show } from '@preact/signals/utils';
 
 import * as styles from './styles.module.css';
@@ -10,11 +15,11 @@ import PinchZoom from './PinchZoom';
 import Config from './Config';
 import Code from './Code';
 import { activeTab, openSVG, output, type TabName } from '../../../state/app';
-import { activeSVG } from '../../../state/optimize';
+import { activeSVG, inputSVG } from '../../../state/optimize';
 import type { RenderableSVG } from '../../../state/optimize';
 import { startViewTransition } from '../../../utils/viewTransition';
 import { copyOutput } from './actions';
-import { startIntro } from './intro';
+import { endIntroWhenDone, startIntro } from './intro';
 
 interface Props {
   inert: Signal<boolean>;
@@ -35,8 +40,12 @@ function onTabChange(tab: TabName) {
 const Optimizer: FunctionComponent<Props> = ({ inert }) => {
   const showCode = useComputed(() => activeTab.value === 'Markup');
 
+  const rootRef = useRef<HTMLDivElement>(null);
+  const intro = useSignal(true);
+
   useEffect(() => {
     startIntro();
+    endIntroWhenDone(rootRef.current!, () => (intro.value = false));
     const controller = new AbortController();
     const { signal } = controller;
 
@@ -70,23 +79,25 @@ const Optimizer: FunctionComponent<Props> = ({ inert }) => {
   }, []);
 
   return (
-    <div inert={inert} class={styles.optimizer}>
+    <div
+      ref={rootRef}
+      inert={inert}
+      class={styles.optimizer}
+      // Removed, rather than set to "false", once the intro's done.
+      data-intro={useComputed(() => (intro.value ? '' : undefined))}
+    >
       <Toolbar onTabChange={onTabChange} />
       <div class={styles.editArea}>
-        <Show
-          when={showCode}
-          fallback={
-            <Show when={activeSVG}>
-              {() => (
-                <PinchZoom>
-                  <SVGRenderer
-                    svg={activeSVG as ReadonlySignal<RenderableSVG>}
-                  />
-                </PinchZoom>
-              )}
-            </Show>
-          }
-        >
+        {/* Hidden rather than removed while the markup's showing, so it keeps
+            its zoom and pan, and the preview doesn't reload. */}
+        <Show when={activeSVG}>
+          {() => (
+            <PinchZoom hidden={showCode} fit={inputSVG}>
+              <SVGRenderer svg={activeSVG as ReadonlySignal<RenderableSVG>} />
+            </PinchZoom>
+          )}
+        </Show>
+        <Show when={showCode}>
           <Code />
         </Show>
         <Config />

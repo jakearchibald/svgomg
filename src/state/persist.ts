@@ -67,6 +67,16 @@ function isValid(schema: ParamSchema, value: unknown): value is JSONValue {
             Object.values(item).every((v) => typeof v === 'string'),
         )
       );
+    case 'toggleGroup':
+      return (
+        value === false ||
+        (value !== null &&
+          typeof value === 'object' &&
+          !Array.isArray(value) &&
+          Object.keys(schema.fields).every((field) =>
+            Number.isFinite((value as Record<string, unknown>)[field]),
+          ))
+      );
     case 'json':
       return value !== undefined;
   }

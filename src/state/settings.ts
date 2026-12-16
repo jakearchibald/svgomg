@@ -52,6 +52,15 @@ export const defaultCompression: Compression = hasNativeBrotli()
 
 export const compression = signal<Compression>(defaultCompression);
 
+/**
+ * How the preview parses the SVG: as inline <svg> in an HTML page, or as an
+ * SVG file (<img>, CSS, opened directly). They differ, e.g. the HTML parser
+ * only knows the xlink: prefix.
+ */
+export type PreviewMode = 'html' | 'xml';
+export const defaultPreviewAs: PreviewMode = 'html';
+export const previewAs = signal<PreviewMode>(defaultPreviewAs);
+
 /** Not persisted: it's about the current image, not a preference. */
 export const showOriginal = signal(false);
 
@@ -91,20 +100,23 @@ export function applySnapshot(snapshot: SettingsSnapshot): void {
 interface ResetUndo {
   snapshot: SettingsSnapshot;
   compression: Compression;
+  previewAs: PreviewMode;
 }
 
 /**
- * Restores all defaults, including the compression used for sizes, and
- * returns the previous settings for `undoReset`.
+ * Restores all defaults, including the compression used for sizes and how
+ * the preview parses, and returns the previous settings for `undoReset`.
  */
 export function resetAll(): ResetUndo {
   const previous = {
     snapshot: settingsSnapshot.peek(),
     compression: compression.peek(),
+    previewAs: previewAs.peek(),
   };
   batch(() => {
     applySnapshot(defaultSnapshot());
     compression.value = defaultCompression;
+    previewAs.value = defaultPreviewAs;
   });
   return previous;
 }
@@ -113,6 +125,7 @@ export function undoReset(previous: ResetUndo): void {
   batch(() => {
     applySnapshot(previous.snapshot);
     compression.value = previous.compression;
+    previewAs.value = previous.previewAs;
   });
 }
 
@@ -143,6 +156,9 @@ if (typeof localStorage !== 'undefined') {
     if (['none', 'gzip', 'brotli'].includes(stored?.compression)) {
       compression.value = stored.compression;
     }
+    if (['html', 'xml'].includes(stored?.previewAs)) {
+      previewAs.value = stored.previewAs;
+    }
   } catch {
     // Corrupt settings: carry on with the defaults.
   }
@@ -155,6 +171,8 @@ if (typeof localStorage !== 'undefined') {
         compression.value === defaultCompression
           ? undefined
           : compression.value,
+      previewAs:
+        previewAs.value === defaultPreviewAs ? undefined : previewAs.value,
     };
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(value));

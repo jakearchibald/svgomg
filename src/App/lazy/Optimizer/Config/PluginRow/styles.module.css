@@ -16,8 +16,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
-  padding-right: 16px;
+}
+
+.switchArea {
+  align-self: stretch;
+  display: grid;
+  align-items: center;
+  padding: 0 16px 0 12px;
+  cursor: pointer;
 }
 
 .name {
@@ -50,7 +56,7 @@
   & svg {
     display: block;
     width: 100%;
-    fill: #8a8d96;
+    fill: var(--icon);
 
     @media (prefers-reduced-motion: no-preference) {
       transition: rotate 0.15s ease;

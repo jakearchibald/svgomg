@@ -17,12 +17,20 @@ async function streamSize(
     .stream()
     .pipeThrough(new CompressionStream(format));
 
+  // A reader rather than for-await, since Safari can't async-iterate streams.
+  const reader = stream.getReader();
   let size = 0;
-  for await (const chunk of stream) {
-    signal?.throwIfAborted();
-    size += chunk.byteLength;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return size;
+      signal?.throwIfAborted();
+      size += value.byteLength;
+    }
+  } catch (error) {
+    reader.cancel().catch(() => {});
+    throw error;
   }
-  return size;
 }
 
 let nativeBrotli: boolean | undefined;

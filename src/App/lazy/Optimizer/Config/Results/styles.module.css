@@ -3,13 +3,13 @@
   grid-template-columns: 1fr max-content max-content;
   align-items: center;
   gap: 4px;
-  background-color: #3f51b5;
-  color: #fff;
+  background-color: var(--brand);
+  color: var(--on-brand);
   padding: 6px 8px 6px 16px;
   transition: background-color 0.3s ease;
 
   &.busy {
-    background-color: #5c6bc0;
+    background-color: var(--brand-busy);
   }
 }
 
@@ -51,7 +51,7 @@
 
   & svg {
     width: 24px;
-    fill: #fff;
+    fill: currentColor;
   }
 
   &:hover,
@@ -64,6 +64,16 @@
     opacity: 0.4;
     pointer-events: none;
   }
+}
+
+/* Read by screen readers, but not shown. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Holds the SVG, next to the ripple. */

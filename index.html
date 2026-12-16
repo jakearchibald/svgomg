@@ -8,7 +8,16 @@
       name="description"
       content="Easy & visual optimization of SVG images."
     />
-    <meta name="theme-color" content="#303f9f" />
+    <meta
+      name="theme-color"
+      content="#303f9f"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#1d2350"
+      media="(prefers-color-scheme: dark)"
+    />
     <meta property="og:title" content="SVGOMG - SVGO's Missing GUI" />
     <meta
       property="og:description"
@@ -21,6 +30,24 @@
     <meta name="twitter:card" content="summary" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon.png" />
+    <script>
+      // A theme the user chose (see src/state/theme.ts), applied before the
+      // first paint. It's only stored if it differs from the system's.
+      try {
+        const theme = localStorage.getItem('svgomg-theme');
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.dataset.theme = theme;
+          const color = theme === 'dark' ? '#1d2350' : '#303f9f';
+          for (const meta of document.querySelectorAll(
+            'meta[name="theme-color"]',
+          )) {
+            meta.content = color;
+          }
+        }
+      } catch {
+        // Storage can be blocked. The system theme applies.
+      }
+    </script>
     <script>
       // Before the menu's JS arrives, the static menu still works: Open SVG
       // and Paste are native controls, and this records a Demo click. Each

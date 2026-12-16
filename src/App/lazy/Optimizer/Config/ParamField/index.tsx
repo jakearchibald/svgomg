@@ -1,5 +1,5 @@
 import type { ComponentChildren, FunctionComponent } from 'preact';
-import { useId } from 'preact/hooks';
+import { useId, useRef } from 'preact/hooks';
 import {
   useComputed,
   useSignal,
@@ -21,7 +21,9 @@ import type {
   ParamSchema,
   StringListParam,
   StringParam,
+  ToggleGroupParam,
 } from '../../../../../svgo/schemaTypes';
+import { setDetailsOpen } from '../../../../../utils/detailsAnimation';
 
 interface FieldProps<S extends ParamSchema> {
   schema: S;
@@ -67,10 +69,6 @@ const NumberInput: FunctionComponent<FieldProps<NumberParam> & AutoProps> = ({
         appliedAutoValue.value ??
         lastValue.value,
     ),
-  );
-  // While inheriting, the value that applies is shown dimmed, if known.
-  const outputText = useComputed(() =>
-    isAuto.value ? String(appliedAutoValue.value ?? '–') : displayValue.value,
   );
   const dimmedClass = useComputed(() => (isAuto.value ? styles.dimmed : ''));
 
@@ -129,21 +127,31 @@ const NumberInput: FunctionComponent<FieldProps<NumberParam> & AutoProps> = ({
           <Rippler />
         </button>
       )}
-      <input
-        id={id}
-        type="range"
-        aria-label={label}
-        min={min}
-        max={max}
-        step={step}
-        value={displayValue}
-        disabled={disabled}
-        class={dimmedClass}
-        onInput={onInput}
-      />
-      <output for={id} class={`${styles.output} ${dimmedClass}`}>
-        {outputText}
-      </output>
+      {/* As in 1.x, the value only shows while the slider's in use, in a
+          bubble that pops out of the thumb. */}
+      <div
+        class={styles.slider}
+        style={useComputed(
+          () =>
+            `--progress: ${(Number(displayValue.value) - min!) / (max! - min!)}`,
+        )}
+      >
+        <input
+          id={id}
+          type="range"
+          aria-label={label}
+          min={min}
+          max={max}
+          step={step}
+          value={displayValue}
+          disabled={disabled}
+          class={dimmedClass}
+          onInput={onInput}
+        />
+        <span class={styles.bubble} aria-hidden="true">
+          <span class={styles.bubbleValue}>{displayValue}</span>
+        </span>
+      </div>
     </div>
   );
 };
@@ -295,6 +303,18 @@ const ParamField: FunctionComponent<Props> = ({
     );
   }
 
+  if (schema.type === 'toggleGroup') {
+    return (
+      <ToggleGroup
+        schema={schema}
+        label={label}
+        help={help}
+        value={value}
+        disabled={disabled}
+      />
+    );
+  }
+
   if (schema.type === 'boolean') {
     // The whole row is the label, so it's an easy target.
     return (
@@ -373,6 +393,89 @@ const ParamField: FunctionComponent<Props> = ({
 
 const sameList = (a: JSONValue, b: JSONValue) =>
   JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * A switch that turns a feature off (`false`), and while it's on, reveals a
+ * field for each of its settings. The fields have their own signals, kept in
+ * step with the setting, so they keep their values while it's off.
+ */
+const ToggleGroup: FunctionComponent<{
+  schema: ToggleGroupParam;
+  label: string;
+  help: ReadonlySignal<string | null>;
+  value: Signal<JSONValue>;
+  disabled?: ReadonlySignal<boolean>;
+}> = ({ schema, label, help, value, disabled }) => {
+  const fieldEntries = Object.entries(schema.fields);
+  const initial = value.peek() as Record<string, number> | false;
+  const on = useComputed(() => value.value !== false);
+  const fields = fieldEntries.map(([name, field]) => ({
+    name,
+    schema: field,
+    // The field list is fixed, so this always calls the same hooks.
+    value: useSignal<JSONValue>(initial ? initial[name] : field.default),
+  }));
+  const fieldValues = () =>
+    Object.fromEntries(fields.map((f) => [f.name, f.value.value as number]));
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+  const firstRun = useRef(true);
+
+  // Field edits update the setting, while it's on.
+  useSignalEffect(() => {
+    const next = fieldValues();
+    if (on.peek() && !sameList(next, value.peek())) value.value = next;
+  });
+
+  // Other changes to the setting (a reset, an undo) update the fields.
+  useSignalEffect(() => {
+    const current = value.value;
+    if (current === false) return;
+    for (const f of fields) {
+      const next = (current as Record<string, number>)[f.name];
+      if (f.value.peek() !== next) f.value.value = next;
+    }
+  });
+
+  useSignalEffect(() => {
+    const open = on.value;
+    if (firstRun.current) {
+      firstRun.current = false;
+      return;
+    }
+    setDetailsOpen(detailsRef.current!, open);
+  });
+
+  return (
+    <>
+      <label class={`${styles.row} ${styles.toggle}`}>
+        <Text label={<span class={styles.label}>{label}</span>} help={help} />
+        <Switch
+          checked={on}
+          disabled={disabled}
+          onChange={(checked) => {
+            value.value = checked
+              ? Object.fromEntries(
+                  fields.map((f) => [f.name, f.value.peek() as number]),
+                )
+              : false;
+          }}
+        />
+        <Rippler />
+      </label>
+      <details ref={detailsRef} class={styles.group} open={initial !== false}>
+        <summary class={styles.hiddenSummary} />
+        {fields.map((f) => (
+          <ParamField
+            name={f.name}
+            schema={f.schema}
+            value={f.value}
+            disabled={disabled}
+          />
+        ))}
+      </details>
+    </>
+  );
+};
 
 /**
  * A string list where an empty entry has a meaning, shown as a switch for

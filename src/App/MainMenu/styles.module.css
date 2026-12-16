@@ -50,7 +50,8 @@
 }
 
 .menu {
-  background-color: #fff;
+  background-color: var(--surface);
+  color: var(--text);
   overflow: hidden auto;
   display: grid;
   grid-auto-flow: row;
@@ -64,7 +65,7 @@
   grid-template-columns: 56px 1fr;
   align-items: center;
   gap: 1rem;
-  background-color: #f3f3f3;
+  background-color: light-dark(#f3f3f3, #2a2b32);
   font-size: 0.9rem;
 
   & h1 {
@@ -85,7 +86,7 @@
 
   & a:hover,
   & a:active {
-    color: #000;
+    color: light-dark(#000, #fff);
   }
 }
 
@@ -133,7 +134,7 @@
   &:focus-visible,
   &:hover {
     outline: none;
-    background-color: rgb(0 0 0 / 0.1);
+    background-color: var(--hover);
   }
 
   /*.spinner {
@@ -150,6 +151,7 @@
 
   svg {
     display: block;
+    fill: currentColor;
   }
 }
 
@@ -206,7 +208,7 @@
 
 .changelog {
   padding: 8px 16px 16px;
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid var(--divider);
   font-size: 0.9rem;
 
   & h2 {

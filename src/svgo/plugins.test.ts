@@ -175,6 +175,15 @@ test('defaults are valid for their type', () => {
             expect(typeof item, id).toBe('string');
           }
           break;
+        case 'toggleGroup':
+          if (param.default !== false) {
+            for (const [field, schema] of Object.entries(param.fields)) {
+              expect(param.default[field], `${id}.${field}`).toBe(
+                schema.default,
+              );
+            }
+          }
+          break;
         case 'json':
           expect(() => JSON.stringify(param.default), id).not.toThrow();
           break;

@@ -141,7 +141,11 @@ const PluginRow: FunctionComponent<Props> = ({
             {title}
           </label>
         )}
-        <Switch id={`${id}-switch`} checked={enabled} />
+        {/* The whole end of the row toggles the switch, not just the switch
+            itself, since it all ripples. */}
+        <label class={styles.switchArea}>
+          <Switch id={`${id}-switch`} checked={enabled} />
+        </label>
         <Rippler />
       </div>
       <Show when={problem}>
