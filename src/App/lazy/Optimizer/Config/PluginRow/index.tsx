@@ -158,7 +158,6 @@ const PluginRow: FunctionComponent<Props> = ({
         <details
           ref={detailsRef}
           id={`${id}-options`}
-          class={styles.options}
           onToggle={(event) => {
             // Opened by find-in-page. Closing is only ever done by the button.
             if (event.currentTarget.open) open.value = true;

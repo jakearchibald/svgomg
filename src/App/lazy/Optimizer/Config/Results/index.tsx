@@ -37,9 +37,7 @@ const Results: FunctionComponent = () => {
       return;
     }
     const url = URL.createObjectURL(
-      new Blob([current.text], {
-        type: current.text.startsWith('data:') ? 'text/plain' : 'image/svg+xml',
-      }),
+      new Blob([current.text], { type: 'image/svg+xml' }),
     );
     downloadURL.value = url;
     return () => URL.revokeObjectURL(url);
@@ -51,6 +49,14 @@ const Results: FunctionComponent = () => {
     const after = outputSize.value;
     if (before === null || after === null) return '…';
     return `${formatSize(before)} → ${formatSize(after)}`;
+  });
+
+  // The main line leads with the output size. The original doesn't change
+  // while settings do, so it's on the label line, leaving room for the change.
+  const outputText = useComputed(() => {
+    if (optimizeError.value) return `Error: ${optimizeError.value}`;
+    const after = outputSize.value;
+    return after === null ? '…' : formatSize(after);
   });
 
   /** How much smaller or bigger the output is, as a percentage of the input. */
@@ -91,9 +97,12 @@ const Results: FunctionComponent = () => {
     return () => clearTimeout(timeout);
   });
 
-  const label = useComputed(() =>
-    compression.value === 'none' ? 'Size' : `Size (${compression.value})`,
-  );
+  const label = useComputed(() => {
+    const size =
+      compression.value === 'none' ? 'Size' : `Size (${compression.value})`;
+    const before = inputSize.value;
+    return before === null ? size : `${size} · was ${formatSize(before)}`;
+  });
 
   const resultsClass = useComputed(() =>
     optimizing.value ? `${styles.results} ${styles.busy}` : styles.results,
@@ -107,7 +116,7 @@ const Results: FunctionComponent = () => {
       <div class={styles.sizes}>
         <span class={styles.label}>{label}</span>
         <span class={styles.summary}>
-          {summary}{' '}
+          {outputText}{' '}
           <span class={percentClass}>
             {/* The arrow is for sight; the hidden words say the same. */}
             <span aria-hidden="true">

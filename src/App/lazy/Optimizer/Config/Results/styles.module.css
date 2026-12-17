@@ -20,14 +20,19 @@
 
 .label {
   font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
   opacity: 0.8;
 }
 
 .summary {
   font-variant-numeric: tabular-nums;
+  /* Wrap rather than cut off a number, e.g. at large text sizes. Long errors
+     are clamped so the bar doesn't take over the panel. */
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .percent {

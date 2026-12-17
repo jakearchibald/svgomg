@@ -231,7 +231,7 @@ Whether to bring back offline, the changelog and analytics is in the questions b
 ### Compression and size display
 
 - A segmented control: **None / gzip / brotli**. The choice is persisted (only if it differs from the default). The default is brotli where `CompressionStream` supports it, and gzip elsewhere (changed 2026-12-15, so Chrome doesn't download the 210kB wasm encoder unless brotli is chosen).
-- The display shows original → output for the chosen encoding, then the change: an arrow and how much smaller or bigger it is (↓ 90% rather than 10% of the original, ↑ 10% rather than 110%). It's green when smaller and red when bigger. Screen readers get the words ("90% smaller") instead of the arrow.
+- The display shows the output size for the chosen encoding, then the change: an arrow and how much smaller or bigger it is (↓ 90% rather than 10% of the original, ↑ 10% rather than 110%). It's green when smaller and red when bigger. Screen readers get the words ("90% smaller") instead of the arrow. The original size is on the label line ("Size (gzip) · was 25.92 kB"), since it doesn't change while settings do, leaving the main line for the output size and the change ("12.61 kB ↓ 51%"). If it still doesn't fit (e.g. at large text sizes), it wraps rather than cutting off.
 - **gzip:** `CompressionStream('gzip')`. Every target browser supports it.
 - **brotli:** feature-detect `new CompressionStream('brotli')`.
   - Firefox 147+ and Safari 18.4+ support it.
@@ -415,5 +415,5 @@ Measured in Chrome 159 and Firefox 156 against Node's zlib, using test SVGs from
 
 - Check copying from the code view in Firefox and Safari by hand.
 - Measure Safari's `CompressionStream` brotli.
-- Set `CF_BEACON_TOKEN` for releases, or turn on automatic Web Analytics injection for the domain in the Cloudflare dashboard.
+- Set `CF_BEACON_TOKEN` for releases. Use this rather than Cloudflare's automatic injection, so the beacon is in the built HTML the service worker caches (and visible in `pnpm preview`). Visits served from the cache are counted, since the beacon runs in the page. Offline visits aren't, since the beacon and its reports are cross-origin, which the service worker leaves to the network.
 - Redirect from the old origin (deferred).

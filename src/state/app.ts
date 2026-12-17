@@ -1,4 +1,5 @@
 import { signal } from '@preact/signals';
+import { showToast } from './toasts';
 
 export interface Input {
   source: string;
@@ -51,7 +52,6 @@ export async function openSVG(
     showMenu.value = false;
   } catch (error) {
     if (signal.aborted) return;
-    const { showToast } = await import('./toasts');
     showToast(`Couldn't open file: ${(error as Error).message}`);
   } finally {
     if (openController === controller) menuSpinner.value = false;

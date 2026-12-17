@@ -4,8 +4,10 @@ import type { Plugin } from 'vite';
 
 /**
  * Emits /sw.js, precaching every file in the client build. The version is a
- * hash of the file names, which are content-hashed, so any change to the app
- * produces a new service worker.
+ * hash of the file names, which are content-hashed, and of index.html, which
+ * isn't. The HTML changes without any file name changing when only its
+ * inlined CSS, inline scripts, prerendered markup or analytics snippet do.
+ * Either way, any change to the app produces a new service worker.
  */
 export default function swPlugin(): Plugin {
   return {
@@ -30,8 +32,10 @@ export default function swPlugin(): Plugin {
           .map((fileName) => `/${fileName}`)
           .sort();
 
+        const html = bundle['index.html'];
         const version = createHash('sha256')
           .update(assets.join('\n'))
+          .update(html?.type === 'asset' ? html.source : '')
           .digest('hex')
           .slice(0, 12);
 

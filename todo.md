@@ -3,3 +3,8 @@
 - Analytics: set CF_BEACON_TOKEN when releasing, or turn on automatic Web Analytics for the domain in the Cloudflare dashboard. - How does this work with service worker?
 - How do release notes work?
 - Optimise icons
+- Use svgomg.net, and have a link in the sidebar that explains that it's now the official URL (a readme in the github repo)
+- In the demo, with no compression, the size delta is cut off.
+- Auto reload before interaction to pick up updates. Or, when loading an SVG??? Then, put the changelog in a popover, accessible from the side menu.
+- Avoid touch scroll & rage input issue
+- Better mobile layout

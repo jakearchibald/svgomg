@@ -70,6 +70,9 @@ export default defineConfig({
     modulePreload: { polyfill: false },
     rolldownOptions: {
       output: {
+        // This replaces the manualChunks that @preact/preset-vite's prerender
+        // plugin adds, which Rolldown warns about. That's fine: for us, it
+        // only moves the modulepreload polyfill, which is turned off.
         codeSplitting: {
           groups: [
             {
@@ -79,6 +82,7 @@ export default defineConfig({
               // several chunks.
               name: (id, ctx) =>
                 staticallyImportedBy(mainEntry, id, ctx) ? 'shell' : null,
+              debugName: 'shell',
             },
           ],
         },
