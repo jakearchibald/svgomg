@@ -136,6 +136,41 @@
     box-shadow: 0 0 0 5px var(--accent-tint);
   }
 
+  /* On touch screens, a swipe that starts on the track would move the
+     slider rather than scroll the panel, so only the thumb takes touches,
+     and a vertical swipe from it still scrolls. The thumb's hit area is the
+     input's height, with the dot drawn in its middle. */
+  @media (pointer: coarse) {
+    --thumb: 28px;
+
+    & input {
+      pointer-events: none;
+      touch-action: pan-y;
+    }
+
+    & input::-webkit-slider-thumb {
+      pointer-events: auto;
+      box-sizing: border-box;
+      border: 7px solid transparent;
+      background-clip: content-box;
+    }
+
+    & input::-moz-range-thumb {
+      pointer-events: auto;
+      box-sizing: border-box;
+      border: 7px solid transparent;
+      background-clip: content-box;
+    }
+
+    & input:focus-visible::-webkit-slider-thumb {
+      box-shadow: inset 0 0 0 7px var(--accent-tint);
+    }
+
+    & input:focus-visible::-moz-range-thumb {
+      box-shadow: inset 0 0 0 7px var(--accent-tint);
+    }
+  }
+
   @media (forced-colors: active) {
     & input {
       forced-color-adjust: none;

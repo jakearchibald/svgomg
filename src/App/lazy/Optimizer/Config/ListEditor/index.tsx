@@ -313,11 +313,7 @@ const ListEditor: FunctionComponent<Props> = ({
 
     if (scroller) {
       const rect = scroller.getBoundingClientRect();
-      // The sticky headings cover the top of the scroller.
-      const top =
-        rect.top +
-        scroller.clientTop +
-        (parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0);
+      const top = rect.top + scroller.clientTop;
       const bottom = rect.top + scroller.clientTop + scroller.clientHeight;
       const zone = Math.min(row.offsetHeight, (bottom - top) / 3);
       let speed = 0;

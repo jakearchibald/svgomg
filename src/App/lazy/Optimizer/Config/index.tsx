@@ -146,93 +146,101 @@ const Config: FunctionComponent = () => {
   return (
     <div class={styles.config}>
       <div class={styles.inner}>
-        {/* Outside the scroller, so it's always to hand. */}
-        <div class={styles.pinned}>
-          <label class={styles.topRow}>
-            <span>Show original</span>
-            <Switch checked={showOriginal} />
-            <Rippler />
-          </label>
-        </div>
-        <div class={styles.configScroller}>
-          <form onSubmit={(event) => event.preventDefault()}>
-            <section class={styles.section}>
-              <div class={styles.topRow}>
-                <span>Size with</span>
-                <Segmented
-                  label="Compression used for sizes"
-                  options={compressionOptions}
-                  value={compression}
-                  onChange={(v) => (compression.value = v as Compression)}
-                />
-              </div>
-              <div class={styles.topRow}>
-                <span>Preview as</span>
-                <Segmented
-                  label="How the preview parses the SVG"
-                  options={previewOptions}
-                  value={previewAs}
-                  onChange={(v) => (previewAs.value = v as PreviewMode)}
-                />
-              </div>
-            </section>
+        {/* On small screens this scrolls, so "Show original" scrolls away
+            with the settings, since there's too little room to pin it.
+            Elsewhere only the settings scroll, so it's always to hand. */}
+        <div class={styles.scrollArea}>
+          <div class={styles.pinned}>
+            <label class={styles.topRow}>
+              <span>Show original</span>
+              <Switch checked={showOriginal} />
+              <Rippler />
+            </label>
+          </div>
+          <div class={styles.configScroller}>
+            <form onSubmit={(event) => event.preventDefault()}>
+              <section class={styles.section}>
+                <div class={styles.topRow}>
+                  <span>Size with</span>
+                  <Segmented
+                    label="Compression used for sizes"
+                    options={compressionOptions}
+                    value={compression}
+                    onChange={(v) => (compression.value = v as Compression)}
+                  />
+                </div>
+                <div class={styles.topRow}>
+                  <span>Preview as</span>
+                  <Segmented
+                    label="How the preview parses the SVG"
+                    options={previewOptions}
+                    value={previewAs}
+                    onChange={(v) => (previewAs.value = v as PreviewMode)}
+                  />
+                </div>
+              </section>
 
-            <section class={styles.section}>
-              <h2 class={styles.heading}>Output</h2>
-              <GlobalField name="pretty" />
-              <GlobalField name="multipass" />
-              <GlobalField name="floatPrecision" />
-              <GlobalField name="transformPrecision" />
-            </section>
+              <section class={styles.section}>
+                <h2 class={styles.heading}>Output</h2>
+                <GlobalField name="pretty" />
+                <GlobalField name="multipass" />
+                <GlobalField name="floatPrecision" />
+                <GlobalField name="transformPrecision" />
+              </section>
 
-            <section class={styles.section}>
-              <h2 class={styles.heading}>
-                Plugins
-                <span class={styles.count}>
-                  {enabledCount} of {listedPlugins.length} on
-                </span>
-              </h2>
-              <div class={styles.filter}>
-                <input
-                  type="search"
-                  placeholder="Filter plugins"
-                  aria-label="Filter plugins"
-                  value={filterText}
-                  onInput={(event) =>
-                    (filterText.value = event.currentTarget.value)
-                  }
+              <section class={styles.section}>
+                <h2 class={styles.heading}>
+                  Processors
+                  <span class={styles.count}>
+                    {enabledCount} of {listedPlugins.length} on
+                  </span>
+                </h2>
+                <div class={styles.filter}>
+                  <input
+                    type="search"
+                    placeholder="Filter processors"
+                    aria-label="Filter processors"
+                    value={filterText}
+                    onInput={(event) =>
+                      (filterText.value = event.currentTarget.value)
+                    }
+                  />
+                </div>
+                <PluginGroup
+                  title="In SVGO's default preset"
+                  plugins={presetRows}
+                  filter={filter}
                 />
-              </div>
-              <PluginGroup
-                title="In SVGO's default preset"
-                plugins={presetRows}
-                filter={filter}
-              />
-              <PluginGroup
-                title="Others"
-                plugins={otherPlugins}
-                filter={filter}
-              />
-              <Show when={noMatches}>
-                <p class={styles.empty}>No plugins match.</p>
-              </Show>
-            </section>
+                <PluginGroup
+                  title="Others"
+                  plugins={otherPlugins}
+                  filter={filter}
+                />
+                <Show when={noMatches}>
+                  <p class={styles.empty}>No processors match.</p>
+                </Show>
+              </section>
 
-            <div class={styles.footer}>
-              <button
-                type="button"
-                class={styles.button}
-                onClick={onCopyConfig}
-              >
-                Copy svgo.config.mjs
-                <Rippler />
-              </button>
-              <button type="button" class={styles.button} onClick={onResetAll}>
-                Reset all
-                <Rippler />
-              </button>
-            </div>
-          </form>
+              <div class={styles.footer}>
+                <button
+                  type="button"
+                  class={styles.button}
+                  onClick={onCopyConfig}
+                >
+                  Copy svgo.config.mjs
+                  <Rippler />
+                </button>
+                <button
+                  type="button"
+                  class={styles.button}
+                  onClick={onResetAll}
+                >
+                  Reset all
+                  <Rippler />
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
         <Results />
       </div>

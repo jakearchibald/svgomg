@@ -2,8 +2,7 @@
   display: grid;
   background: var(--surface);
   position: relative;
-  /* Keeps the z-indexes inside (sticky headings, scroll shadows, dragged
-     rows) from layering over things outside the panel, like the menu. */
+  /* Keeps the z-indexes inside (scroll shadows, dragged rows) from layering over things outside the panel, like the menu. */
   isolation: isolate;
   grid-area: config;
   min-height: 0;
@@ -114,7 +113,7 @@
 
 .inner {
   display: grid;
-  grid-template-rows: max-content minmax(0, 1fr) max-content;
+  grid-template-rows: minmax(0, 1fr) max-content;
   min-height: 0;
   background: var(--surface);
   overflow: clip;
@@ -124,15 +123,30 @@
   }
 }
 
+.scrollArea {
+  display: grid;
+  grid-template-rows: max-content minmax(0, 1fr);
+  min-height: 0;
+
+  @media (max-width: 639px) {
+    display: block;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 .configScroller {
   overflow: auto;
-  /* Keep things scrolled into view (focus, find-in-page) clear of the sticky headings. */
-  scroll-padding-top: 48px;
   overscroll-behavior: contain;
 
+  @media (max-width: 639px) {
+    overflow: visible;
+  }
+
   /* Shadows at the top and bottom edges when there's more to scroll to. As
-     the scroller's first and last children, sticky keeps them at its edges,
-     and the negative margins mean they take no space. */
+     the first and last children, sticky keeps them at the scroller's edges
+     (this element, or the scroll area on small screens), and the negative
+     margins mean they take no space. */
   &::before,
   &::after {
     content: '';
@@ -207,16 +221,11 @@
 }
 
 .heading {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   margin: 0;
   padding: 12px 16px 6px;
-  background: var(--surface-translucent);
-  backdrop-filter: blur(6px);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
