@@ -64,7 +64,7 @@ interface Props {
   filter: ReadonlySignal<string>;
   /**
    * For rows that aren't SVGO plugins, but are listed as one. They have no
-   * params.
+   * params or docs page.
    */
   enabled?: Signal<boolean>;
 }
@@ -118,29 +118,22 @@ const PluginRow: FunctionComponent<Props> = ({
     <div class={rowClass} hidden={hidden}>
       {/* The ripple covers the whole row, including the switch. */}
       <div class={styles.header}>
-        {hasParams ? (
-          <button
-            type="button"
-            class={styles.name}
-            aria-expanded={open}
-            aria-controls={`${id}-options`}
-            onClick={() => {
-              open.value = !open.value;
-              setDetailsOpen(detailsRef.current!, open.value);
-            }}
-          >
-            <span
-              class={styles.chevron}
-              dangerouslySetInnerHTML={{ __html: chevronSVG }}
-            />
-            {title}
-          </button>
-        ) : (
-          <label for={`${id}-switch`} class={styles.name}>
-            <span class={styles.chevron} />
-            {title}
-          </label>
-        )}
+        <button
+          type="button"
+          class={styles.name}
+          aria-expanded={open}
+          aria-controls={`${id}-options`}
+          onClick={() => {
+            open.value = !open.value;
+            setDetailsOpen(detailsRef.current!, open.value);
+          }}
+        >
+          <span
+            class={styles.chevron}
+            dangerouslySetInnerHTML={{ __html: chevronSVG }}
+          />
+          {title}
+        </button>
         {/* The whole end of the row toggles the switch, not just the switch
             itself, since it all ripples. */}
         <label class={styles.switchArea}>
@@ -151,54 +144,60 @@ const PluginRow: FunctionComponent<Props> = ({
       <Show when={problem}>
         {(message) => <p class={styles.problem}>{message}</p>}
       </Show>
-      {hasParams && (
-        // A details element, so find-in-page can search options and open
-        // them. The button above is the control, since the header also holds
-        // the switch, which can't go in a <summary>; the summary is hidden.
-        <details
-          ref={detailsRef}
-          id={`${id}-options`}
-          onToggle={(event) => {
-            // Opened by find-in-page. Closing is only ever done by the button.
-            if (event.currentTarget.open) open.value = true;
-          }}
-        >
-          <summary class={styles.hiddenSummary}>Options</summary>
-          {/* Spacing is on this wrapper, since the content box should have
+      {/* Every row expands, even without options, to show the description
+          and docs link. A details element, so find-in-page can search
+          options and open them. The button above is the control, since the
+          header also holds the switch, which can't go in a <summary>; the
+          summary is hidden. */}
+      <details
+        ref={detailsRef}
+        id={`${id}-options`}
+        onToggle={(event) => {
+          // Opened by find-in-page. Closing is only ever done by the button.
+          if (event.currentTarget.open) open.value = true;
+        }}
+      >
+        <summary class={styles.hiddenSummary}>Options</summary>
+        {/* Spacing is on this wrapper, since the content box should have
               none while collapsed. */}
-          <div class={styles.optionsInner}>
-            <p class={styles.description}>
-              {schema.description}{' '}
-              <a
-                href={`https://svgo.dev/docs/plugins/${schema.name}/`}
-                target="_blank"
-              >
-                Docs
-              </a>
-            </p>
-            {paramEntries.map(([name, paramSchema]) => (
-              <PluginParamField
-                pluginName={schema.name}
-                name={name}
-                schema={paramSchema}
-                value={settings.params[name]}
-              />
-            ))}
-            <Show when={modified}>
-              <div class={styles.actions}>
-                <button
-                  type="button"
-                  class={styles.textButton}
-                  onClick={() => resetPluginParams(schema.name)}
+        <div class={styles.optionsInner}>
+          <p class={styles.description}>
+            {schema.description}
+            {/* Rows that aren't SVGO plugins have no plugin docs page. */}
+            {!enabledOverride && (
+              <>
+                {' '}
+                <a
+                  href={`https://svgo.dev/docs/plugins/${schema.name}/`}
+                  target="_blank"
                 >
-                  Reset options
-                  <Rippler />
-                </button>
-              </div>
-            </Show>
-          </div>
-        </details>
-      )}
+                  Docs
+                </a>
+              </>
+            )}
+          </p>
+          {paramEntries.map(([name, paramSchema]) => (
+            <PluginParamField
+              pluginName={schema.name}
+              name={name}
+              schema={paramSchema}
+              value={settings.params[name]}
+            />
+          ))}
+          <Show when={modified}>
+            <div class={styles.actions}>
+              <button
+                type="button"
+                class={styles.textButton}
+                onClick={() => resetPluginParams(schema.name)}
+              >
+                Reset options
+                <Rippler />
+              </button>
+            </div>
+          </Show>
+        </div>
+      </details>
     </div>
   );
 };

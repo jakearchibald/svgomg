@@ -6,10 +6,38 @@
   background-color: var(--brand);
   color: var(--on-brand);
   padding: 6px 8px 6px 16px;
-  transition: background-color 0.3s ease;
+}
 
-  &.busy {
-    background-color: var(--brand-busy);
+/* Hidden while a slow optimisation runs (see the spinner). */
+.fade {
+  transition: opacity 0.3s ease;
+
+  .results[data-busy] & {
+    opacity: 0;
+  }
+}
+
+/* In the download button's place. Qualified, since the button's
+   `all: unset` comes later and would reset it. */
+.results > :is(.download, .spinner) {
+  grid-area: 1 / 3;
+}
+
+.spinner {
+  place-self: center;
+  display: grid;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+
+  .results[data-busy] & {
+    opacity: 1;
+  }
+
+  & [data-spinner] {
+    width: 24px;
+    height: 24px;
+    border-color: currentColor;
   }
 }
 

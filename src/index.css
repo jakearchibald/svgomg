@@ -5,7 +5,6 @@
   color-scheme: light dark;
 
   --brand: light-dark(#3f51b5, #2a3270);
-  --brand-busy: light-dark(#5c6bc0, #3a4590);
   --on-brand: #fff;
   --accent: light-dark(#3f51b5, #9fa8ff);
   --accent-tint: light-dark(rgb(63 81 181 / 0.1), rgb(159 168 255 / 0.14));

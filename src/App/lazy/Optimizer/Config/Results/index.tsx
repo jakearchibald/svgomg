@@ -3,6 +3,7 @@ import { useComputed, useSignal, useSignalEffect } from '@preact/signals';
 
 import * as styles from './styles.module.css';
 import Rippler from '../../../../Rippler';
+import Spinner from '../../../../Spinner';
 import { output } from '../../../../../state/app';
 import {
   inputSize,
@@ -104,18 +105,27 @@ const Results: FunctionComponent = () => {
     return before === null ? size : `${size} · was ${formatSize(before)}`;
   });
 
-  const resultsClass = useComputed(() =>
-    optimizing.value ? `${styles.results} ${styles.busy}` : styles.results,
-  );
+  // Quick runs just update the numbers. Slow ones swap the new size and the
+  // actions for a spinner, so they don't show (or copy) a stale result.
+  const slow = useSignal(false);
+  useSignalEffect(() => {
+    if (!optimizing.value) {
+      slow.value = false;
+      return;
+    }
+    const timeout = setTimeout(() => (slow.value = true), 300);
+    return () => clearTimeout(timeout);
+  });
+  const busyAttr = useComputed(() => (slow.value ? '' : undefined));
 
   const filename = useComputed(() => output.value?.filename ?? 'image.svg');
   const noOutput = useComputed(() => !output.value);
 
   return (
-    <div class={resultsClass}>
+    <div class={styles.results} data-busy={busyAttr}>
       <div class={styles.sizes}>
         <span class={styles.label}>{label}</span>
-        <span class={styles.summary}>
+        <span class={`${styles.summary} ${styles.fade}`}>
           {outputText}{' '}
           <span class={percentClass}>
             {/* The arrow is for sight; the hidden words say the same. */}
@@ -131,7 +141,8 @@ const Results: FunctionComponent = () => {
       </div>
       <button
         type="button"
-        class={styles.iconButton}
+        class={`${styles.iconButton} ${styles.fade}`}
+        inert={slow}
         title="Copy as text"
         disabled={noOutput}
         onClick={copyOutput}
@@ -143,7 +154,8 @@ const Results: FunctionComponent = () => {
         <Rippler />
       </button>
       <a
-        class={styles.iconButton}
+        class={`${styles.iconButton} ${styles.download} ${styles.fade}`}
+        inert={slow}
         title="Download"
         href={downloadURL}
         download={filename}
@@ -155,6 +167,9 @@ const Results: FunctionComponent = () => {
         />
         <Rippler />
       </a>
+      <div class={styles.spinner}>
+        <Spinner show={slow} delay={0} />
+      </div>
     </div>
   );
 };

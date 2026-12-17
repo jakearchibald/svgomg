@@ -54,8 +54,12 @@ effect(() => {
     resultCache.clear();
     cachedInput = current;
   }
+  // A run that's cancelled leaves this to the next run, so it must also be
+  // cleared when there isn't one, or it gets stuck (e.g. changing a setting
+  // and back, before the first run finishes).
   if (!current) {
     optimized.value = null;
+    optimizing.value = false;
     return;
   }
 
@@ -64,6 +68,7 @@ effect(() => {
   if (cached) {
     optimized.value = cached;
     optimizeError.value = null;
+    optimizing.value = false;
     return;
   }
 
