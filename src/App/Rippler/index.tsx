@@ -19,8 +19,19 @@ const Rippler: FunctionComponent = () => {
     const ripple = rippleRef.current!;
     const target = rippler.parentElement!;
 
-    function onPointerDown(event: PointerEvent) {
-      if (event.button !== 0) return;
+    /** Set while handling a click, until the next task. */
+    let rippling = false;
+
+    // On click rather than pointerdown, since a touch that turns into a
+    // scroll starts with a pointerdown but never becomes a click.
+    function onClick(event: MouseEvent) {
+      // Keyboard clicks have no pointer position.
+      if (event.detail === 0) return;
+      // Clicking a label sends a second click to its control, which bubbles
+      // back up through the label in the same task. Only ripple once.
+      if (rippling) return;
+      rippling = true;
+      setTimeout(() => (rippling = false));
       // The ripple is decoration; the element's own states show the press.
       if (prefersReducedMotion()) return;
       const control =
@@ -52,8 +63,8 @@ const Rippler: FunctionComponent = () => {
       );
     }
 
-    target.addEventListener('pointerdown', onPointerDown);
-    return () => target.removeEventListener('pointerdown', onPointerDown);
+    target.addEventListener('click', onClick);
+    return () => target.removeEventListener('click', onClick);
   }, []);
 
   return (
