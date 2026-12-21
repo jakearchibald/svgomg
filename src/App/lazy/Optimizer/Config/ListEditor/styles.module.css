@@ -160,7 +160,9 @@
   all: unset;
   justify-self: start;
   cursor: pointer;
-  padding: 4px 8px;
+  height: calc(1lh + 8px);
+  padding: 0 8px;
+  text-box: trim-both cap alphabetic;
   border-radius: 6px;
   font-size: 0.8125rem;
   font-weight: 600;

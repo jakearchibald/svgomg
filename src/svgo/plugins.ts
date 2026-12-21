@@ -160,7 +160,7 @@ const presetDefaultPlugins: PluginSchema[] = [
         type: 'stringList',
         label: 'Preserve patterns',
         description:
-          'Comments matching any of these regular expressions are kept. Use pattern or /pattern/flags. The default keeps comments starting with "!", which are often licences.',
+          'Comments matching any of these regular expressions are kept. Use `pattern` or `/pattern/flags`. The default keeps comments starting with `!`, which are often licences.',
         default: ['/^!/'],
         placeholder: '/^!/',
       },
@@ -190,15 +190,15 @@ const presetDefaultPlugins: PluginSchema[] = [
         type: 'boolean',
         label: 'Remove unsafe',
         description:
-          'Also remove deprecated attributes that may still affect rendering, such as xml:space.',
+          'Also remove deprecated attributes that may still affect rendering, such as `xml:space`.',
         default: false,
       },
     },
   }),
   definePlugin({
     name: 'removeMetadata',
-    title: 'Remove <metadata>',
-    description: 'Removes <metadata> elements.',
+    title: 'Remove `<metadata>`',
+    description: 'Removes `<metadata>` elements.',
     inPresetDefault: true,
     params: {},
   }),
@@ -248,14 +248,15 @@ const presetDefaultPlugins: PluginSchema[] = [
   definePlugin({
     name: 'mergeStyles',
     title: 'Merge styles',
-    description: 'Merges multiple <style> elements into one.',
+    description: 'Merges multiple `<style>` elements into one.',
     inPresetDefault: true,
     params: {},
   }),
   definePlugin({
     name: 'inlineStyles',
     title: 'Inline styles',
-    description: 'Moves styles from <style> elements into style attributes.',
+    description:
+      'Moves styles from `<style>` elements into `style` attributes.',
     inPresetDefault: true,
     params: {
       onlyMatchedOnce: {
@@ -305,7 +306,7 @@ const presetDefaultPlugins: PluginSchema[] = [
         type: 'boolean',
         label: 'Force media merge',
         description:
-          'Merge @media rules with the same query even when other rules are between them. Unsafe in general.',
+          'Merge `@media` rules with the same query even when other rules are between them. Unsafe in general.',
         default: false,
       },
       comments: {
@@ -373,7 +374,7 @@ const presetDefaultPlugins: PluginSchema[] = [
   definePlugin({
     name: 'removeUselessDefs',
     title: 'Remove unused defs',
-    description: 'Removes elements in <defs> that have no ID.',
+    description: 'Removes elements in `<defs>` that have no ID.',
     inPresetDefault: true,
     params: {},
   }),
@@ -381,7 +382,7 @@ const presetDefaultPlugins: PluginSchema[] = [
     name: 'cleanupNumericValues',
     title: 'Round/rewrite numbers',
     description:
-      'Rounds numeric values to a fixed precision, and removes default "px" units.',
+      'Rounds numeric values to a fixed precision, and removes default `px` units.',
     inPresetDefault: true,
     params: {
       floatPrecision: {
@@ -391,20 +392,20 @@ const presetDefaultPlugins: PluginSchema[] = [
       leadingZero: {
         type: 'boolean',
         label: 'Remove leading zero',
-        description: 'Write 0.5 as .5.',
+        description: 'Write `0.5` as `.5`.',
         default: true,
       },
       defaultPx: {
         type: 'boolean',
-        label: 'Remove px units',
-        description: 'Remove "px" units, as they\'re the default.',
+        label: 'Remove `px` units',
+        description: "Remove `px` units, as they're the default.",
         default: true,
       },
       convertToPx: {
         type: 'boolean',
-        label: 'Convert to px',
+        label: 'Convert to `px`',
         description:
-          'Convert absolute units such as cm and pt to px, when shorter.',
+          'Convert absolute units such as `cm` and `pt` to `px`, when shorter.',
         default: true,
       },
     },
@@ -413,27 +414,27 @@ const presetDefaultPlugins: PluginSchema[] = [
     name: 'convertColors',
     title: 'Minify colours',
     description:
-      'Converts colours to their shortest form, e.g. rgb() to #rrggbb, and #rrggbb to #rgb.',
+      'Converts colours to their shortest form, e.g. `rgb()` to `#rrggbb`, and `#rrggbb` to `#rgb`.',
     inPresetDefault: true,
     params: {
       currentColor: {
         type: 'string',
-        label: 'Convert to currentColor',
+        label: 'Convert to `currentColor`',
         description:
-          'Replace colours with currentColor. Enter * for every colour, a specific colour like #000, or /pattern/flags. Leave empty to disable.',
+          'Replace colours with `currentColor`. Enter `*` for every colour, a specific colour like `#000`, or `/pattern/flags`. Leave empty to disable.',
         default: '',
         placeholder: '/^#(000|fff)$/i',
       },
       names2hex: {
         type: 'boolean',
         label: 'Names to hex',
-        description: 'Convert colour names to hex, e.g. red to #ff0000.',
+        description: 'Convert colour names to hex, e.g. `red` to `#ff0000`.',
         default: true,
       },
       rgb2hex: {
         type: 'boolean',
         label: 'RGB to hex',
-        description: 'Convert rgb() to hex.',
+        description: 'Convert `rgb()` to hex.',
         default: true,
       },
       convertCase: {
@@ -450,7 +451,7 @@ const presetDefaultPlugins: PluginSchema[] = [
       shorthex: {
         type: 'boolean',
         label: 'Short hex',
-        description: 'Convert #aabbcc to #abc.',
+        description: 'Convert `#aabbcc` to `#abc`.',
         default: true,
       },
       shortname: {
@@ -503,7 +504,7 @@ const presetDefaultPlugins: PluginSchema[] = [
         type: 'boolean',
         label: 'Default markup declarations',
         description:
-          'Remove standalone="no" from the XML declaration, as it\'s the default.',
+          'Remove `standalone="no"` from the XML declaration, as it\'s the default.',
         default: true,
       },
       uselessOverrides: {
@@ -515,17 +516,17 @@ const presetDefaultPlugins: PluginSchema[] = [
       },
       keepDataAttrs: {
         type: 'boolean',
-        label: 'Keep data-* attributes',
+        label: 'Keep `data-*` attributes',
         default: true,
       },
       keepAriaAttrs: {
         type: 'boolean',
-        label: 'Keep aria-* attributes',
+        label: 'Keep `aria-*` attributes',
         default: true,
       },
       keepRoleAttr: {
         type: 'boolean',
-        label: 'Keep role attribute',
+        label: 'Keep `role` attribute',
         default: false,
       },
     },
@@ -540,8 +541,8 @@ const presetDefaultPlugins: PluginSchema[] = [
   }),
   definePlugin({
     name: 'removeUselessStrokeAndFill',
-    title: 'Remove useless stroke & fill',
-    description: 'Removes stroke and fill attributes that have no effect.',
+    title: 'Remove useless `stroke` & `fill`',
+    description: 'Removes `stroke` and `fill` attributes that have no effect.',
     inPresetDefault: true,
     params: {
       stroke: {
@@ -560,16 +561,16 @@ const presetDefaultPlugins: PluginSchema[] = [
         type: 'boolean',
         label: 'Remove invisible elements',
         description:
-          'Remove elements that have both fill and stroke set to none.',
+          'Remove elements that have both `fill` and `stroke` set to `none`.',
         default: false,
       },
     },
   }),
   definePlugin({
     name: 'cleanupEnableBackground',
-    title: 'Remove/tidy enable-background',
+    title: 'Remove/tidy `enable-background`',
     description:
-      'Removes or tidies the enable-background attribute where possible.',
+      'Removes or tidies the `enable-background` attribute where possible.',
     inPresetDefault: true,
     params: {},
   }),
@@ -582,79 +583,79 @@ const presetDefaultPlugins: PluginSchema[] = [
     params: {
       isHidden: {
         type: 'boolean',
-        label: 'visibility="hidden"',
+        label: '`visibility="hidden"`',
         description:
-          'Remove elements with visibility="hidden" (unless a child is visible).',
+          'Remove elements with `visibility="hidden"` (unless a child is visible).',
         default: true,
       },
       displayNone: {
         type: 'boolean',
-        label: 'display="none"',
+        label: '`display="none"`',
         default: true,
       },
       opacity0: {
         type: 'boolean',
-        label: 'opacity="0"',
+        label: '`opacity="0"`',
         default: true,
       },
       circleR0: {
         type: 'boolean',
-        label: '<circle> with r="0"',
+        label: '`<circle>` with `r="0"`',
         default: true,
       },
       ellipseRX0: {
         type: 'boolean',
-        label: '<ellipse> with rx="0"',
+        label: '`<ellipse>` with `rx="0"`',
         default: true,
       },
       ellipseRY0: {
         type: 'boolean',
-        label: '<ellipse> with ry="0"',
+        label: '`<ellipse>` with `ry="0"`',
         default: true,
       },
       rectWidth0: {
         type: 'boolean',
-        label: '<rect> with width="0"',
+        label: '`<rect>` with `width="0"`',
         default: true,
       },
       rectHeight0: {
         type: 'boolean',
-        label: '<rect> with height="0"',
+        label: '`<rect>` with `height="0"`',
         default: true,
       },
       patternWidth0: {
         type: 'boolean',
-        label: '<pattern> with width="0"',
+        label: '`<pattern>` with `width="0"`',
         default: true,
       },
       patternHeight0: {
         type: 'boolean',
-        label: '<pattern> with height="0"',
+        label: '`<pattern>` with `height="0"`',
         default: true,
       },
       imageWidth0: {
         type: 'boolean',
-        label: '<image> with width="0"',
+        label: '`<image>` with `width="0"`',
         default: true,
       },
       imageHeight0: {
         type: 'boolean',
-        label: '<image> with height="0"',
+        label: '`<image>` with `height="0"`',
         default: true,
       },
       pathEmptyD: {
         type: 'boolean',
-        label: '<path> with empty d',
+        label: '`<path>` with empty `d`',
         default: true,
       },
       polylineEmptyPoints: {
         type: 'boolean',
-        label: '<polyline> with empty points',
+        label: '`<polyline>` with empty `points`',
         default: true,
       },
       polygonEmptyPoints: {
         type: 'boolean',
-        label: '<polygon> with empty points',
+        label: '`<polygon>` with empty `points`',
         default: true,
       },
     },
@@ -667,17 +668,17 @@ const presetDefaultPlugins: PluginSchema[] = [
     params: {
       text: {
         type: 'boolean',
-        label: 'Empty <text>',
+        label: 'Empty `<text>`',
         default: true,
       },
       tspan: {
         type: 'boolean',
-        label: 'Empty <tspan>',
+        label: 'Empty `<tspan>`',
         default: true,
       },
       tref: {
         type: 'boolean',
-        label: '<tref> without a link',
+        label: '`<tref>` without a link',
         default: true,
       },
     },
@@ -691,7 +692,8 @@ const presetDefaultPlugins: PluginSchema[] = [
       convertArcs: {
         type: 'boolean',
         label: 'Convert circles & ellipses',
-        description: 'Also convert <circle> and <ellipse> to paths using arcs.',
+        description:
+          'Also convert `<circle>` and `<ellipse>` to paths using arcs.',
         default: false,
       },
       // SVGO's default here is full precision, but the app always sets one.
@@ -700,8 +702,8 @@ const presetDefaultPlugins: PluginSchema[] = [
   }),
   definePlugin({
     name: 'convertEllipseToCircle',
-    title: 'Convert non-eccentric <ellipse> to <circle>',
-    description: 'Converts non-eccentric <ellipse> elements to <circle>.',
+    title: 'Convert non-eccentric `<ellipse>` to `<circle>`',
+    description: 'Converts non-eccentric `<ellipse>` elements to `<circle>`.',
     inPresetDefault: true,
     params: {},
   }),
@@ -740,7 +742,7 @@ const presetDefaultPlugins: PluginSchema[] = [
         type: 'boolean',
         label: 'Apply transforms',
         description:
-          'Apply transform attributes to the path data, where possible.',
+          'Apply `transform` attributes to the path data, where possible.',
         default: true,
       },
       applyTransformsStroked: {
@@ -796,19 +798,19 @@ const presetDefaultPlugins: PluginSchema[] = [
       lineShorthands: {
         type: 'boolean',
         label: 'Line shorthands',
-        description: 'Use H and V for horizontal and vertical lines.',
+        description: 'Use `H` and `V` for horizontal and vertical lines.',
         default: true,
       },
       convertToZ: {
         type: 'boolean',
-        label: 'Convert to Z',
-        description: 'Replace a final line back to the start with Z.',
+        label: 'Convert to `Z`',
+        description: 'Replace a final line back to the start with `Z`.',
         default: true,
       },
       curveSmoothShorthands: {
         type: 'boolean',
         label: 'Curve shorthands',
-        description: 'Use S and T for smooth curves.',
+        description: 'Use `S` and `T` for smooth curves.',
         default: true,
       },
       floatPrecision: {
@@ -848,13 +850,13 @@ const presetDefaultPlugins: PluginSchema[] = [
       leadingZero: {
         type: 'boolean',
         label: 'Remove leading zero',
-        description: 'Write 0.5 as .5.',
+        description: 'Write `0.5` as `.5`.',
         default: true,
       },
       negativeExtraSpace: {
         type: 'boolean',
         label: 'Remove space before negatives',
-        description: 'Write "10 -5" as "10-5".',
+        description: 'Write `10 -5` as `10-5`.',
         default: true,
       },
       noSpaceAfterFlags: {
@@ -882,14 +884,14 @@ const presetDefaultPlugins: PluginSchema[] = [
         type: 'boolean',
         label: 'Convert to shorthands',
         description:
-          'Convert matrices to shorter transforms such as translate.',
+          'Convert matrices to shorter transforms such as `translate`.',
         default: true,
       },
       degPrecision: {
         type: 'number',
         label: 'Degree precision',
         description:
-          'Decimal places for rotate and skew angles. Inherit works it out from the other precisions.',
+          'Decimal places for `rotate` and `skew` angles. Inherit works it out from the other precisions.',
         default: null,
         optional: true,
         ...precision,
@@ -897,13 +899,13 @@ const presetDefaultPlugins: PluginSchema[] = [
       floatPrecision: {
         ...inheritedPrecision,
         description:
-          'Decimal places for translate values. Inherit uses the default number precision.',
+          'Decimal places for `translate` values. Inherit uses the default number precision.',
         autoValue: 3,
       },
       transformPrecision: {
         ...inheritedTransformPrecision,
         description:
-          'Decimal places for scale and matrix values. Inherit uses the default transform precision.',
+          'Decimal places for `scale` and `matrix` values. Inherit uses the default transform precision.',
       },
       matrixToTransform: {
         type: 'boolean',
@@ -914,26 +916,27 @@ const presetDefaultPlugins: PluginSchema[] = [
       shortTranslate: {
         type: 'boolean',
         label: 'Short translate',
-        description: 'Write translate(10, 0) as translate(10).',
+        description: 'Write `translate(10, 0)` as `translate(10)`.',
         default: true,
       },
       shortScale: {
         type: 'boolean',
         label: 'Short scale',
-        description: 'Write scale(2, 2) as scale(2).',
+        description: 'Write `scale(2, 2)` as `scale(2)`.',
         default: true,
       },
       shortRotate: {
         type: 'boolean',
         label: 'Short rotate',
         description:
-          'Merge translate + rotate + translate into rotate(a, x, y).',
+          'Merge `translate` + `rotate` + `translate` into `rotate(a, x, y)`.',
         default: true,
       },
       removeUseless: {
         type: 'boolean',
         label: 'Remove useless',
-        description: 'Remove transforms that do nothing, such as translate(0).',
+        description:
+          'Remove transforms that do nothing, such as `translate(0)`.',
         default: true,
       },
       collapseIntoOne: {
@@ -945,13 +948,13 @@ const presetDefaultPlugins: PluginSchema[] = [
       leadingZero: {
         type: 'boolean',
         label: 'Remove leading zero',
-        description: 'Write 0.5 as .5.',
+        description: 'Write `0.5` as `.5`.',
         default: true,
       },
       negativeExtraSpace: {
         type: 'boolean',
         label: 'Remove space before negatives',
-        description: 'Write "10 -5" as "10-5".',
+        description: 'Write `10 -5` as `10-5`.',
         default: false,
       },
     },
@@ -1040,7 +1043,7 @@ const presetDefaultPlugins: PluginSchema[] = [
         type: 'enum',
         label: 'Namespace order',
         description:
-          'Whether xmlns attributes go first, or are sorted alphabetically with the rest.',
+          'Whether `xmlns` attributes go first, or are sorted alphabetically with the rest.',
         default: 'front',
         // Short labels, so the segmented control leaves room for the text.
         options: [
@@ -1052,22 +1055,22 @@ const presetDefaultPlugins: PluginSchema[] = [
   }),
   definePlugin({
     name: 'sortDefsChildren',
-    title: 'Sort children of <defs>',
-    description: 'Sorts the children of <defs> for better compression.',
+    title: 'Sort children of `<defs>`',
+    description: 'Sorts the children of `<defs>` for better compression.',
     inPresetDefault: true,
     params: {},
   }),
   definePlugin({
     name: 'removeDesc',
-    title: 'Remove <desc>',
-    description: 'Removes <desc> elements.',
+    title: 'Remove `<desc>`',
+    description: 'Removes `<desc>` elements.',
     inPresetDefault: true,
     params: {
       removeAny: {
         type: 'boolean',
         label: 'Remove any',
         description:
-          'Remove all <desc> elements. Otherwise only empty ones, and those generated by editors, are removed.',
+          'Remove all `<desc>` elements. Otherwise only empty ones, and those generated by editors, are removed.',
         default: false,
       },
     },
@@ -1078,8 +1081,8 @@ const otherPlugins: PluginSchema[] = [
   // `attribute` (a single attribute) is skipped, since `attributes` covers it.
   definePlugin({
     name: 'addAttributesToSVGElement',
-    title: 'Add attributes to <svg>',
-    description: 'Adds attributes to the outer <svg> element.',
+    title: 'Add attributes to `<svg>`',
+    description: 'Adds attributes to the outer `<svg>` element.',
     inPresetDefault: false,
     skippedParams: ['attribute'],
     params: {
@@ -1087,7 +1090,7 @@ const otherPlugins: PluginSchema[] = [
         type: 'stringList',
         label: 'Attributes',
         description:
-          'One per entry, as name or name="value". Existing attributes aren\'t replaced.',
+          'One per entry, as `name` or `name="value"`. Existing attributes aren\'t replaced.',
         default: [],
         placeholder: 'focusable="false"',
         ordered: true,
@@ -1105,8 +1108,8 @@ const otherPlugins: PluginSchema[] = [
   // Function values for either aren't supported.
   definePlugin({
     name: 'addClassesToSVGElement',
-    title: 'Add classes to <svg>',
-    description: 'Adds class names to the outer <svg> element.',
+    title: 'Add classes to `<svg>`',
+    description: 'Adds class names to the outer `<svg>` element.',
     inPresetDefault: false,
     skippedParams: ['className'],
     params: {
@@ -1130,7 +1133,7 @@ const otherPlugins: PluginSchema[] = [
     name: 'cleanupListOfValues',
     title: 'Round/rewrite number lists',
     description:
-      'Rounds lists of numbers, such as viewBox and points, to a fixed precision.',
+      'Rounds lists of numbers, such as `viewBox` and `points`, to a fixed precision.',
     inPresetDefault: false,
     params: {
       floatPrecision: {
@@ -1140,20 +1143,20 @@ const otherPlugins: PluginSchema[] = [
       leadingZero: {
         type: 'boolean',
         label: 'Remove leading zero',
-        description: 'Write 0.5 as .5.',
+        description: 'Write `0.5` as `.5`.',
         default: true,
       },
       defaultPx: {
         type: 'boolean',
-        label: 'Remove px units',
-        description: 'Remove "px" units, as they\'re the default.',
+        label: 'Remove `px` units',
+        description: "Remove `px` units, as they're the default.",
         default: true,
       },
       convertToPx: {
         type: 'boolean',
-        label: 'Convert to px',
+        label: 'Convert to `px`',
         description:
-          'Convert absolute units such as cm and pt to px, when shorter.',
+          'Convert absolute units such as `cm` and `pt` to `px`, when shorter.',
         default: true,
       },
     },
@@ -1173,9 +1176,9 @@ const otherPlugins: PluginSchema[] = [
     params: {
       keepImportant: {
         type: 'boolean',
-        label: 'Keep !important',
+        label: 'Keep `!important`',
         description:
-          "Leave !important declarations in the style attribute, since attributes can't express them.",
+          "Leave `!important` declarations in the `style` attribute, since attributes can't express them.",
         default: false,
       },
     },
@@ -1192,7 +1195,7 @@ const otherPlugins: PluginSchema[] = [
         type: 'string',
         label: 'Prefix',
         description:
-          'Leave empty to use the file name, or "prefix" if there isn\'t one.',
+          "Leave empty to use the file name, or `prefix` if there isn't one.",
         default: '',
         placeholder: 'my-icon',
       },
@@ -1265,7 +1268,7 @@ const otherPlugins: PluginSchema[] = [
         type: 'stringList',
         label: 'Attributes',
         description:
-          'Patterns of the form [element:]attribute[:value]. Each part is a regular expression, e.g. fill, path:fill, or (fill|stroke).',
+          'Patterns of the form `[element:]attribute[:value]`. Each part is a regular expression, e.g. `fill`, `path:fill`, or `(fill|stroke)`.',
         default: [],
         placeholder: 'path:fill',
       },
@@ -1277,8 +1280,8 @@ const otherPlugins: PluginSchema[] = [
       },
       preserveCurrentColor: {
         type: 'boolean',
-        label: 'Preserve currentColor',
-        description: "Don't remove fill or stroke set to currentColor.",
+        label: 'Preserve `currentColor`',
+        description: "Don't remove `fill` or `stroke` set to `currentColor`.",
         default: false,
       },
     },
@@ -1294,9 +1297,9 @@ const otherPlugins: PluginSchema[] = [
   }),
   definePlugin({
     name: 'removeDimensions',
-    title: 'Prefer viewBox to width/height',
+    title: 'Prefer `viewBox` to `width`/`height`',
     description:
-      'Removes width and height when there\'s a viewBox (the opposite of "Remove viewBox").',
+      'Removes `width` and `height` when there\'s a `viewBox` (the opposite of "Remove `viewBox`").',
     inPresetDefault: false,
     params: {},
   }),
@@ -1332,7 +1335,7 @@ const otherPlugins: PluginSchema[] = [
   definePlugin({
     name: 'removeOffCanvasPaths',
     title: 'Remove out-of-bounds paths',
-    description: 'Removes elements drawn outside the viewBox.',
+    description: 'Removes elements drawn outside the `viewBox`.',
     inPresetDefault: false,
     params: {},
   }),
@@ -1347,53 +1350,53 @@ const otherPlugins: PluginSchema[] = [
     name: 'removeScripts',
     title: 'Remove scripts',
     description:
-      'Removes scripts, including event attributes and javascript: links.',
+      'Removes scripts, including event attributes and `javascript:` links.',
     inPresetDefault: false,
     params: {},
   }),
   definePlugin({
     name: 'removeStyleElement',
     title: 'Remove style elements',
-    description: 'Removes <style> elements.',
+    description: 'Removes `<style>` elements.',
     inPresetDefault: false,
     params: {},
   }),
   definePlugin({
     name: 'removeTitle',
-    title: 'Remove <title>',
-    description: 'Removes <title> elements.',
+    title: 'Remove `<title>`',
+    description: 'Removes `<title>` elements.',
     inPresetDefault: false,
     params: {},
   }),
   definePlugin({
     name: 'removeViewBox',
-    title: 'Remove viewBox',
+    title: 'Remove `viewBox`',
     description:
-      'Removes the viewBox attribute where it matches width and height.',
+      'Removes the `viewBox` attribute where it matches `width` and `height`.',
     inPresetDefault: false,
     params: {},
   }),
   definePlugin({
     name: 'removeXlink',
-    title: 'Remove xlink',
+    title: 'Remove `xlink`',
     description:
-      'Removes the xlink namespace, and replaces its attributes with SVG 2 equivalents where possible.',
+      'Removes the `xlink` namespace, and replaces its attributes with SVG 2 equivalents where possible.',
     inPresetDefault: false,
     params: {
       includeLegacy: {
         type: 'boolean',
         label: 'Include legacy elements',
         description:
-          'Also process elements that were deprecated or removed in SVG 2, such as <cursor> and <filter>. Browsers may not support href on them.',
+          'Also process elements that were deprecated or removed in SVG 2, such as `<cursor>` and `<filter>`. Browsers may not support `href` on them.',
         default: false,
       },
     },
   }),
   definePlugin({
     name: 'removeXMLNS',
-    title: 'Remove xmlns',
+    title: 'Remove `xmlns`',
     description:
-      "Removes the xmlns attribute, which isn't needed for inline SVG.",
+      "Removes the `xmlns` attribute, which isn't needed for inline SVG.",
     inPresetDefault: false,
     params: {},
   }),
@@ -1401,7 +1404,7 @@ const otherPlugins: PluginSchema[] = [
     name: 'reusePaths',
     title: 'Replace duplicate elements with links',
     description:
-      'Finds paths with the same d, fill and stroke, and replaces them with <use> elements that reference a single definition.',
+      'Finds paths with the same `d`, `fill` and `stroke`, and replaces them with `<use>` elements that reference a single definition.',
     inPresetDefault: false,
     params: {},
   }),

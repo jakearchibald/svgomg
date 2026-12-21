@@ -30,7 +30,7 @@ const Option: FunctionComponent<{
       onChange={() => onChange(option.value)}
     />
     <span class={styles.label} data-label={option.label}>
-      {option.label}
+      <span class={styles.text}>{option.label}</span>
     </span>
   </label>
 );
@@ -84,7 +84,9 @@ const Segmented: FunctionComponent<Props> = ({
       >
         <div class={styles.selected}>
           {options.map((option) => (
-            <span class={styles.label}>{option.label}</span>
+            <span class={styles.label}>
+              <span class={styles.text}>{option.label}</span>
+            </span>
           ))}
         </div>
       </div>

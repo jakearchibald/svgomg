@@ -44,6 +44,17 @@
 .sizes {
   display: grid;
   min-width: 0;
+
+  /* The lines are trimmed (below), so the pair is centred by what's visible.
+     The gap and padding put back the trimmed space. */
+  & > * {
+    text-box: trim-both cap alphabetic;
+  }
+
+  @supports (text-box: trim-both cap alphabetic) {
+    gap: 8px;
+    padding-block: 4px;
+  }
 }
 
 .label {
@@ -54,13 +65,22 @@
 
 .summary {
   font-variant-numeric: tabular-nums;
-  /* Wrap rather than cut off a number, e.g. at large text sizes. Long errors
-     are clamped so the bar doesn't take over the panel. */
+  /* Wrap rather than cut off a number, e.g. at large text sizes. */
   overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
+
+  /* Long errors are clamped so the bar doesn't take over the panel. Only
+     errors, since Firefox doesn't trim clamped text (see .sizes). */
+  &.error {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    /* Where the text is trimmed to its capitals and baseline, this gives
+       accents and descenders room inside the clip, without moving
+       anything. */
+    padding-block: 0.25em;
+    margin-block: -0.25em;
+  }
 }
 
 .percent {

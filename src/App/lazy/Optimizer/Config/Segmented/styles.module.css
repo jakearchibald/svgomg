@@ -17,11 +17,18 @@
 
 .label {
   display: grid;
-  padding: 4px 10px;
+  align-content: center;
+  /* The height the padding gave before trimming, in every browser. */
+  height: calc(1lh + 8px);
+  padding: 0 10px;
   border-radius: 6px;
   text-align: center;
   font-size: 0.8125rem;
   white-space: nowrap;
+}
+
+.text {
+  text-box: trim-both cap alphabetic;
 }
 
 .option {

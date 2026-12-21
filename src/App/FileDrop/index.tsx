@@ -80,7 +80,7 @@ const FileDrop: FunctionComponent<Props> = ({ onDrop }) => {
 
   return (
     <div inert={inert} style={style} class={styles.dropOverlay}>
-      Drop it!
+      <span class={styles.text}>Drop it!</span>
     </div>
   );
 };

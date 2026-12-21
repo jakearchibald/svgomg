@@ -97,6 +97,17 @@
     font-size: 0.875rem;
   }
 
+  /* Code in titles, labels and descriptions (see Prose). */
+  & code {
+    padding: 0 0.25em;
+    border-radius: 3px;
+    background: var(--surface-control);
+    /* Long code wraps with each line looking like its own chip. */
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    overflow-wrap: anywhere;
+  }
+
   & textarea {
     height: auto;
     resize: vertical;
@@ -218,6 +229,10 @@
   &:is(label) {
     cursor: pointer;
   }
+
+  & > span:first-child {
+    text-box: trim-both cap alphabetic;
+  }
 }
 
 .heading {
@@ -275,7 +290,11 @@
 .button {
   all: unset;
   cursor: pointer;
-  padding: 6px 12px;
+  /* The height the padding gave before trimming. Buttons centre their
+     content. */
+  height: calc(1lh + 12px);
+  padding: 0 12px;
+  text-box: trim-both cap alphabetic;
   border-radius: 6px;
   border: 1px solid var(--border);
   color: var(--accent);

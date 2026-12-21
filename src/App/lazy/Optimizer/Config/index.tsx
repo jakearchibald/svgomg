@@ -14,6 +14,7 @@ import PluginRow from './PluginRow';
 import Results from './Results';
 import Segmented from './Segmented';
 import Switch from './Switch';
+import { plainText } from './Prose';
 import { globalSchema } from '../../../../svgo/globalOptions';
 import { pluginSchemas } from '../../../../svgo/plugins';
 import { buildConfigFile } from '../../../../svgo/config';
@@ -103,7 +104,7 @@ const PluginGroup: FunctionComponent<{
   const hidden = useComputed(() =>
     plugins.every(
       (s) =>
-        !`${s.title} ${s.name} ${s.description}`
+        !plainText(`${s.title} ${s.name} ${s.description}`)
           .toLowerCase()
           .includes(filter.value),
     ),
@@ -137,7 +138,7 @@ const Config: FunctionComponent = () => {
   const noMatches = useComputed(() =>
     listedPlugins.every(
       (s) =>
-        !`${s.title} ${s.name} ${s.description}`
+        !plainText(`${s.title} ${s.name} ${s.description}`)
           .toLowerCase()
           .includes(filter.value),
     ),

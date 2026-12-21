@@ -51,7 +51,9 @@ const Tab: FunctionComponent<TabProps> = ({ name, onTabChange }) => {
         checked={selected}
         onInput={() => onTabChange(name)}
       />
-      <span class={styles.tabText}>{name}</span>
+      <span class={styles.tabText}>
+        <span class={styles.tabLabel}>{name}</span>
+      </span>
       <Rippler />
     </label>
   );

@@ -7,7 +7,8 @@ import {
   pluginSchemas,
   toSVGOParams,
 } from './plugins';
-import type { ParamValues, PluginSchema } from './schemaTypes';
+import { globalSchema } from './globalOptions';
+import type { ParamSchema, ParamValues, PluginSchema } from './schemaTypes';
 
 // The order of preset-default in SVGO 4.1
 // (node_modules/svgo/plugins/preset-default.js).
@@ -378,5 +379,39 @@ test('autoValue is what SVGO uses while a param is unset', () => {
         `${schema.name}.${name}`,
       ).toBe(runPlugin(schema, defaultParamValues(schema)));
     }
+  }
+});
+
+test('code markers in UI text are balanced, and only where supported', () => {
+  // Titles, param labels and descriptions mark code with backticks (rendered
+  // by Prose). An unmatched one would mark the rest of the text as code.
+  const balanced = (text: string | undefined, id: string) =>
+    expect((text ?? '').split('`').length % 2, `${id}: ${text}`).toBe(1);
+  // Option and field labels are used as plain text (in <option>,
+  // placeholders and accessible names), so they can't contain markers.
+  const plain = (text: string | undefined, id: string) =>
+    expect(text ?? '', id).not.toContain('`');
+  const checkParam = (param: ParamSchema, id: string) => {
+    balanced(param.label, id);
+    balanced(param.description, id);
+    if ('emptyEntry' in param) balanced(param.emptyEntry?.label, id);
+    if ('options' in param) {
+      for (const option of param.options) plain(option.label, id);
+    }
+    if ('fields' in param) {
+      for (const field of Object.values(param.fields)) {
+        plain(field.label, id);
+      }
+    }
+  };
+  for (const schema of pluginSchemas) {
+    balanced(schema.title, schema.name);
+    balanced(schema.description, schema.name);
+    for (const [name, param] of Object.entries(schema.params)) {
+      checkParam(param, `${schema.name}.${name}`);
+    }
+  }
+  for (const [name, param] of Object.entries(globalSchema)) {
+    checkParam(param as ParamSchema, name);
   }
 });

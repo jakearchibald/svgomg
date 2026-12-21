@@ -13,6 +13,7 @@ import Rippler from '../../../../Rippler';
 import Switch from '../Switch';
 import Segmented from '../Segmented';
 import ListEditor from '../ListEditor';
+import Prose, { plainText } from '../Prose';
 import type {
   EnumParam,
   JSONParam,
@@ -288,8 +289,11 @@ const ParamField: FunctionComponent<Props> = ({
   autoTitle,
 }) => {
   const id = useId();
-  const label = schema.label ?? name;
-  const help = useComputed(() => schema.description ?? null);
+  // Labels and descriptions can mark code with backticks. Controls get the
+  // plain text, for their accessible names.
+  const rawLabel = schema.label ?? name;
+  const label = plainText(rawLabel);
+  const help = schema.description ?? null;
 
   if (schema.type === 'stringList' && schema.emptyEntry) {
     return (
@@ -307,7 +311,7 @@ const ParamField: FunctionComponent<Props> = ({
     return (
       <ToggleGroup
         schema={schema}
-        label={label}
+        label={rawLabel}
         help={help}
         value={value}
         disabled={disabled}
@@ -319,7 +323,14 @@ const ParamField: FunctionComponent<Props> = ({
     // The whole row is the label, so it's an easy target.
     return (
       <label class={`${styles.row} ${styles.toggle}`}>
-        <Text label={<span class={styles.label}>{label}</span>} help={help} />
+        <Text
+          label={
+            <span class={styles.label}>
+              <Prose text={rawLabel} />
+            </span>
+          }
+          help={help}
+        />
         <Switch checked={value as Signal<boolean>} disabled={disabled} />
         <Rippler />
       </label>
@@ -376,11 +387,11 @@ const ParamField: FunctionComponent<Props> = ({
         label={
           isList ? (
             <span id={`${id}-label`} class={styles.label}>
-              {label}
+              <Prose text={rawLabel} />
             </span>
           ) : (
             <label for={id} class={styles.label}>
-              {label}
+              <Prose text={rawLabel} />
             </label>
           )
         }
@@ -402,7 +413,7 @@ const sameList = (a: JSONValue, b: JSONValue) =>
 const ToggleGroup: FunctionComponent<{
   schema: ToggleGroupParam;
   label: string;
-  help: ReadonlySignal<string | null>;
+  help: string | null;
   value: Signal<JSONValue>;
   disabled?: ReadonlySignal<boolean>;
 }> = ({ schema, label, help, value, disabled }) => {
@@ -448,7 +459,14 @@ const ToggleGroup: FunctionComponent<{
   return (
     <>
       <label class={`${styles.row} ${styles.toggle}`}>
-        <Text label={<span class={styles.label}>{label}</span>} help={help} />
+        <Text
+          label={
+            <span class={styles.label}>
+              <Prose text={label} />
+            </span>
+          }
+          help={help}
+        />
         <Switch
           checked={on}
           disabled={disabled}
@@ -517,7 +535,9 @@ const SplitStringList: FunctionComponent<{
   return (
     <>
       <label class={`${styles.row} ${styles.toggle}`}>
-        <span class={styles.label}>{emptyLabel}</span>
+        <span class={styles.label}>
+          <Prose text={emptyLabel} />
+        </span>
         <Switch
           checked={hasEmpty}
           disabled={disabled}
@@ -539,13 +559,15 @@ const SplitStringList: FunctionComponent<{
 
 const Text: FunctionComponent<{
   label: ComponentChildren;
-  help: ReadonlySignal<string | null>;
+  help: string | null;
 }> = ({ label, help }) => (
   <div class={styles.text}>
     {label}
-    <span class={styles.help} hidden={useComputed(() => !help.value)}>
-      {help}
-    </span>
+    {help && (
+      <span class={styles.help}>
+        <Prose text={help} />
+      </span>
+    )}
   </div>
 );
 

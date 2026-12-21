@@ -118,6 +118,11 @@ const Results: FunctionComponent = () => {
   });
   const busyAttr = useComputed(() => (slow.value ? '' : undefined));
 
+  const summaryClass = useComputed(
+    () =>
+      `${styles.summary} ${styles.fade}${optimizeError.value ? ` ${styles.error}` : ''}`,
+  );
+
   const filename = useComputed(() => output.value?.filename ?? 'image.svg');
   const noOutput = useComputed(() => !output.value);
 
@@ -125,7 +130,7 @@ const Results: FunctionComponent = () => {
     <div class={styles.results} data-busy={busyAttr}>
       <div class={styles.sizes}>
         <span class={styles.label}>{label}</span>
-        <span class={`${styles.summary} ${styles.fade}`}>
+        <span class={summaryClass}>
           {outputText}{' '}
           <span class={percentClass}>
             {/* The arrow is for sight; the hidden words say the same. */}

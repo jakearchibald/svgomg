@@ -12,3 +12,7 @@
   will-change: opacity;
   transition: opacity 0.2s ease-out;
 }
+
+.text {
+  text-box: trim-both cap alphabetic;
+}

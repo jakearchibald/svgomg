@@ -73,6 +73,10 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
+
+  & > span:first-child {
+    text-box: trim-both cap alphabetic;
+  }
 }
 
 .modified {
@@ -127,7 +131,9 @@
 .textButton {
   all: unset;
   cursor: pointer;
-  padding: 4px 8px;
+  height: calc(1lh + 8px);
+  padding: 0 8px;
+  text-box: trim-both cap alphabetic;
   border-radius: 6px;
   color: var(--accent);
   font-size: 0.8125rem;

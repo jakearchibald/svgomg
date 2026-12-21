@@ -121,6 +121,12 @@
   margin: 0 20px;
 }
 
+/* Trimmed to the capitals and baseline, so it's centred on what's visible,
+   rather than the font's line box. */
+.tabLabel {
+  text-box: trim-both cap alphabetic;
+}
+
 /* The moon in the light theme (to switch to dark), and the sun in the dark.
    A mask, so it's drawn in the text colour. */
 .themeIcon {

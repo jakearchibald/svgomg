@@ -94,6 +94,16 @@
   display: grid;
   grid-template-rows: auto auto;
   gap: 0.2em;
+
+  /* Trimmed, so the pair is centred on the logo by what's visible. The gap
+     makes up for the trimmed space between the lines. */
+  & > * {
+    text-box: trim-both cap alphabetic;
+  }
+
+  @supports (text-box: trim-both cap alphabetic) {
+    gap: 0.8em;
+  }
 }
 
 .logo {
@@ -161,7 +171,10 @@
 
 .menuItemText {
   margin-right: 28px;
-  overflow: hidden;
+  text-box: trim-both cap alphabetic;
+  /* Clipped sideways only (for the ellipsis), since the trimmed box would
+     cut off descenders. */
+  overflow-x: clip;
   text-overflow: ellipsis;
 }
 

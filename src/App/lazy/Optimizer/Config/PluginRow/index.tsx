@@ -12,6 +12,7 @@ import * as styles from './styles.module.css';
 import Rippler from '../../../../Rippler';
 import Switch from '../Switch';
 import ParamField from '../ParamField';
+import Prose, { plainText } from '../Prose';
 import type {
   JSONValue,
   ParamSchema,
@@ -93,8 +94,9 @@ const PluginRow: FunctionComponent<Props> = ({
     );
     return schema.validate(params);
   });
-  const searchText =
-    `${schema.title} ${schema.name} ${schema.description}`.toLowerCase();
+  const searchText = plainText(
+    `${schema.title} ${schema.name} ${schema.description}`,
+  ).toLowerCase();
   const hidden = useComputed(() => !searchText.includes(filter.value));
   const rowClass = useComputed(() => {
     const classes = [styles.plugin];
@@ -105,7 +107,10 @@ const PluginRow: FunctionComponent<Props> = ({
 
   const title = (
     <span class={styles.title}>
-      {schema.title}
+      {/* One flex item, so the text and its code wrap together. */}
+      <span>
+        <Prose text={schema.title} />
+      </span>
       <Show when={modified}>
         <span class={styles.modified} title="Options changed">
           <span class={styles.visuallyHidden}>(options changed)</span>
@@ -162,7 +167,7 @@ const PluginRow: FunctionComponent<Props> = ({
               none while collapsed. */}
         <div class={styles.optionsInner}>
           <p class={styles.description}>
-            {schema.description}
+            <Prose text={schema.description} />
             {/* Rows that aren't SVGO plugins have no plugin docs page. */}
             {!enabledOverride && (
               <>

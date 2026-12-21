@@ -35,7 +35,7 @@ export const globalSchema = {
   useShortTags: {
     type: 'boolean',
     label: 'Self-close empty elements',
-    description: 'Write <path/> rather than <path></path>.',
+    description: 'Write `<path/>` rather than `<path></path>`.',
     default: true,
   },
 } satisfies Record<string, ParamSchema>;

@@ -17,7 +17,7 @@ SVGOMG describes every SVGO plugin and param by hand in `src/svgo/plugins.ts`, s
 
 4. **Check defaults even if tests pass.** For every plugin SVGO's changelog mentions, read `node_modules/svgo/plugins/<name>.js` and compare the destructured defaults in `fn` with the `default` values in `plugins.ts`. Check `node_modules/svgo/lib/stringifier.js` defaults against `src/svgo/globalOptions.ts` and the `js2svgDefaults` in `src/svgo/config.ts`.
 
-5. **Check new plugins' UI.** Give new plugins a human `title`, a tidied `description`, param labels and help text. Plugins that do nothing without params need `validate`. Union-typed params need a `toSVGOParams` converter (see `convertColors.currentColor` for the pattern).
+5. **Check new plugins' UI.** Give new plugins a human `title`, a tidied `description`, param labels and help text, with code marked in backticks (see CLAUDE.md). Plugins that do nothing without params need `validate`. Union-typed params need a `toSVGOParams` converter (see `convertColors.currentColor` for the pattern).
 
 6. **Check the data URI encoder.** If SVGO changes `encodeSVGDatauri` (`node_modules/svgo/lib/svgo/tools.js`), mirror it in `src/svgo/datauri.ts`.
 

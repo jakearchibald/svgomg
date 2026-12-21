@@ -30,7 +30,7 @@ Run typecheck, test and build before saying a change is done.
 ## Architecture
 
 - `src/svgo/`: everything about SVGO.
-  - `schemaTypes.ts` + `plugins.ts`: hand-written metadata for every builtin plugin and its params (SVGO has no runtime schema). `definePlugin` checks param names against SVGO's types, so a typecheck fails if SVGO adds, renames or removes a param. `plugins.test.ts` checks the list against `builtinPlugins` and that the defaults behave like SVGO's. Use the `update-svgo` skill when updating SVGO.
+  - `schemaTypes.ts` + `plugins.ts`: hand-written metadata for every builtin plugin and its params (SVGO has no runtime schema). `definePlugin` checks param names against SVGO's types, so a typecheck fails if SVGO adds, renames or removes a param. `plugins.test.ts` checks the list against `builtinPlugins` and that the defaults behave like SVGO's. In titles, param labels and descriptions, mark code with backticks ("Removes `<style>` elements."), which the UI shows as `<code>` (`Config/Prose`). Option and list field labels are plain text, without backticks. Use the `update-svgo` skill when updating SVGO.
   - `globalOptions.ts`: top-level options (multipass, some of js2svg, and the default number and transform precisions, which plugins' precision params inherit) described the same way. Indent (2 spaces) and line endings (LF) are fixed, and data URI output isn't offered.
   - `config.ts`: `SettingsSnapshot` (plain JSON of every setting) → SVGO config, and → an `svgo.config.mjs` (preset-default + overrides, only non-default values).
   - `svgo.worker.ts`: runs SVGO. `index.ts` is the page-side API.
@@ -55,5 +55,6 @@ Run typecheck, test and build before saying a change is done.
 - **Comments** say why. Plain, direct English, British spelling in prose (identifiers like `color` follow the web platform).
 - Erasable TypeScript only: no enums (use `as const` objects) and no parameter properties. `verbatimModuleSyntax` is on, so use `import type` for types.
 - CSS modules for components (`*.module.css`, camelCase class names). Use `:global(.x)` per selector; a `:global { … }` block is silently dropped.
+- UI text centred in a box (buttons, rows, pills, tabs) uses `text-box: trim-both cap alphabetic`, so it's centred on what's visible. It doesn't inherit and doesn't reach text directly inside a grid or flex container, so put it on the element holding the text (wrap the text in a span if needed). Give padding-sized boxes an explicit height (e.g. `height: calc(1lh + 8px)`) so they're the same size in browsers without it, and don't trim text that clips vertically (`overflow: hidden`), or descenders get cut off.
 - Example IDs and class names in the UI (placeholders, help text) and docs are kebab-case, like `element-id` and `element-class`, never camelCase. (CSS module class names in our own code are camelCase, so they can be used as `styles.fooBar`.)
 - Prettier with single quotes.

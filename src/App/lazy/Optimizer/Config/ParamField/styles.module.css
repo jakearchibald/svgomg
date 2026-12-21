@@ -35,17 +35,29 @@
   display: grid;
   gap: 2px;
   min-width: 0;
+
+  /* The label and help are trimmed (below). The gap and padding put back
+     the space that's trimmed between and around them, so the spacing and
+     row heights match browsers without text-box. */
+  @supports (text-box: trim-both cap alphabetic) {
+    gap: 10px;
+    padding-block: 4px;
+  }
 }
 
+/* Trimmed to the capitals and baseline, so they're centred on what's
+   visible, e.g. next to a switch. */
 .label {
   font-size: 0.875rem;
   color: var(--text);
+  text-box: trim-both cap alphabetic;
 }
 
 .help {
   font-size: 0.75rem;
   line-height: 1.35;
   color: var(--text-secondary);
+  text-box: trim-both cap alphabetic;
 
   &[hidden] {
     display: none;
@@ -252,6 +264,7 @@
 
 .bubbleValue {
   position: relative;
+  text-box: trim-both cap alphabetic;
   color: var(--on-accent);
   font-size: 0.75rem;
   font-weight: 600;
@@ -269,7 +282,9 @@
 .auto {
   all: unset;
   cursor: pointer;
-  padding: 3px 8px;
+  height: calc(1lh + 6px);
+  padding: 0 8px;
+  text-box: trim-both cap alphabetic;
   border-radius: 999px;
   border: 1px solid var(--border);
   font-size: 0.75rem;
