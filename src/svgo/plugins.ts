@@ -40,10 +40,6 @@ function definePlugin<
 
 const regExpLiteral = /^\/(.*)\/([a-z]*)$/s;
 
-/**
- * Turns `/pattern/flags` into a RegExp. Other strings are returned as-is.
- * Throws if the RegExp is invalid.
- */
 /** Reads removeAttributesBySelector's rule rows. */
 function selectorRules(value: JSONValue | undefined) {
   if (!Array.isArray(value)) return [];
@@ -58,6 +54,10 @@ function selectorRules(value: JSONValue | undefined) {
   });
 }
 
+/**
+ * Turns `/pattern/flags` into a RegExp. Other strings are returned as-is.
+ * Throws if the RegExp is invalid.
+ */
 export function parseRegExpString(value: string): string | RegExp {
   const match = regExpLiteral.exec(value);
   if (!match) return value;

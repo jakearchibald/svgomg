@@ -18,7 +18,6 @@ export async function initServiceWorker() {
     navigator.serviceWorker.ready.then(() =>
       showToast('Ready to work offline'),
     );
-    return;
   }
 
   const onWaiting = async (worker: ServiceWorker) => {
@@ -39,7 +38,12 @@ export async function initServiceWorker() {
 
   const track = (worker: ServiceWorker) => {
     worker.addEventListener('statechange', () => {
-      if (worker.state === 'installed') onWaiting(worker);
+      // Without a controller, this is the first install rather than an
+      // update. Later updates in this tab are offered, since the first worker
+      // claims the page when it activates.
+      if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+        onWaiting(worker);
+      }
     });
   };
 

@@ -25,8 +25,14 @@ type SpinnerPosition = (typeof SpinnerPosition)[keyof typeof SpinnerPosition];
 
 /** Changes the user hasn't seen. Empty on a first visit. */
 function unseenChanges() {
-  const lastSeen = localStorage.getItem(LAST_SEEN_KEY);
-  localStorage.setItem(LAST_SEEN_KEY, changelog[0].id);
+  let lastSeen: string | null;
+  try {
+    lastSeen = localStorage.getItem(LAST_SEEN_KEY);
+    localStorage.setItem(LAST_SEEN_KEY, changelog[0].id);
+  } catch {
+    // Storage is blocked, so there's no way to know what's been seen.
+    return [];
+  }
   if (lastSeen === null) return [];
   const index = changelog.findIndex((entry) => entry.id === lastSeen);
   return changelog.slice(0, index === -1 ? changelog.length : index);

@@ -43,9 +43,10 @@ export default function htmlPlugin(): Plugin {
               `Couldn't minify inline script: ${result.errors[0].message}`,
             );
           }
+          // A function, since `$` patterns in a replacement string are special.
           source = source.replace(
             tag,
-            `<script>${result.code.trim()}</script>`,
+            () => `<script>${result.code.trim()}</script>`,
           );
         }
 

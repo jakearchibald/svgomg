@@ -1,4 +1,5 @@
 import { optimize } from 'svgo/browser';
+import type { Config } from 'svgo/browser';
 import { expect, test } from 'vitest';
 import {
   buildConfigFile,
@@ -52,6 +53,19 @@ test('config file produces the same output as the app', async () => {
   const fromFile = optimize(sample, await loadConfigFile(file)).data;
   const fromApp = optimize(sample, buildSVGOConfig(snapshot)).data;
   expect(fromFile).toBe(fromApp);
+});
+
+test('config file strings survive quotes, backslashes and newlines', async () => {
+  const snapshot = defaultSnapshot();
+  snapshot.plugins.removeAttrs.enabled = true;
+  const awkward = 'a\'b"c\\d\\"e\nf\rg\u2028h\ti';
+  snapshot.plugins.removeAttrs.params.attrs = [awkward];
+
+  const config: Config = await loadConfigFile(buildConfigFile(snapshot));
+  const plugin = config.plugins!.find(
+    (p) => typeof p !== 'string' && p.name === 'removeAttrs',
+  ) as { params: { attrs: string[] } };
+  expect(plugin.params.attrs).toEqual([awkward]);
 });
 
 test('invalid plugins are left out', () => {

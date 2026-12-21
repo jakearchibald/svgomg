@@ -53,6 +53,10 @@ effect(() => {
   if (current !== cachedInput) {
     resultCache.clear();
     cachedInput = current;
+    // Otherwise the previous input's result is shown, copied and downloaded
+    // (under the new filename) until the new one is ready.
+    optimized.value = null;
+    optimizeError.value = null;
   }
   // A run that's cancelled leaves this to the next run, so it must also be
   // cleared when there isn't one, or it gets stuck (e.g. changing a setting
@@ -116,13 +120,25 @@ export const activeSource = computed(() => {
 
 const sizeCache = new KeyValCache<string, number>(20);
 
-/** A signal of the compressed size of a text signal. */
-function sizeOf(text: () => string | null) {
+/**
+ * A signal of the compressed size of a text signal.
+ *
+ * With `holdWhileUpdating`, the previous size stays while a new one is worked
+ * out, so quick changes just update the number. It's still cleared when the
+ * format changes, since sizes in different formats can't be compared.
+ */
+function sizeOf(
+  text: () => string | null,
+  { holdWhileUpdating = false }: { holdWhileUpdating?: boolean } = {},
+) {
   const size = signal<number | null>(null);
+  let lastFormat: string | undefined;
 
   effect(() => {
     const value = text();
     const format = compression.value;
+    const formatChanged = format !== lastFormat;
+    lastFormat = format;
     if (value === null) {
       size.value = null;
       return;
@@ -134,6 +150,7 @@ function sizeOf(text: () => string | null) {
       size.value = cached;
       return;
     }
+    if (formatChanged || !holdWhileUpdating) size.value = null;
 
     const controller = new AbortController();
     compressedSize(value, format, { signal: controller.signal })
@@ -151,4 +168,8 @@ function sizeOf(text: () => string | null) {
 }
 
 export const inputSize = sizeOf(() => input.value?.source ?? null);
-export const outputSize = sizeOf(() => optimized.value?.markup ?? null);
+// The output changes with every setting, so its size is held to avoid
+// flicker. It's cleared with the output when a new input opens.
+export const outputSize = sizeOf(() => optimized.value?.markup ?? null, {
+  holdWhileUpdating: true,
+});

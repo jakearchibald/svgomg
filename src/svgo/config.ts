@@ -118,7 +118,15 @@ export function buildSVGOConfig(snapshot: SettingsSnapshot): Config {
 function toJS(value: unknown, indent: string): string {
   if (value instanceof RegExp) return value.toString();
   if (typeof value === 'string') {
-    return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+    // JSON escapes everything that can't appear raw in a string literal
+    // (newlines and other control characters). Then it's converted to single
+    // quotes, to match Prettier's style. A `"` in JSON output is always
+    // escaped, so `\"` is always an escaped quote.
+    const body = JSON.stringify(value)
+      .slice(1, -1)
+      .replace(/\\"/g, '"')
+      .replace(/'/g, "\\'");
+    return `'${body}'`;
   }
   if (Array.isArray(value)) {
     if (value.length === 0) return '[]';
