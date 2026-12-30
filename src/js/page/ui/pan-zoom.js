@@ -124,7 +124,7 @@ export default class PanZoom {
     // stop mouse wheel producing huge values
     delta = Math.max(Math.min(delta, 60), -60);
 
-    const scaleDiff = delta / 300 + 1;
+    const scaleDiff = 1 - delta / 300;
 
     // avoid to-small values
     if (this._scale * scaleDiff < 0.05) return;
