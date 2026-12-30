@@ -22,9 +22,11 @@ export default class MainMenu {
       this._pasteLabel = this.container.querySelector('.menu-input');
       this._overlay = this.container.querySelector('.overlay');
       this._menu = this.container.querySelector('.menu');
-      const menuBtn = document.querySelector('.menu-btn');
+      this._toolbar = document.querySelector('.toolbar');
+      this._main = document.querySelector('.main');
+      this._menuBtn = this._toolbar.querySelector('.menu-btn');
 
-      menuBtn.addEventListener('click', (event) =>
+      this._menuBtn.addEventListener('click', (event) =>
         this._onMenuButtonClick(event),
       );
       this._overlay.addEventListener('click', (event) =>
@@ -46,17 +48,26 @@ export default class MainMenu {
   }
 
   show() {
+    this.container.inert = false;
+    this._toolbar.inert = true;
+    this._main.inert = true;
     this.container.classList.remove('hidden');
     transitionFromClass(this._overlay, 'hidden');
     transitionFromClass(this._menu, 'hidden');
+    this._loadFileBtn.focus({ preventScroll: true });
   }
 
   hide() {
     if (!this.allowHide) return;
     this.stopSpinner();
+    if (this.container.inert) return;
+    this.container.inert = true;
+    this._toolbar.inert = false;
+    this._main.inert = false;
     this.container.classList.add('hidden');
     transitionToClass(this._overlay, 'hidden');
     transitionToClass(this._menu, 'hidden');
+    this._menuBtn.focus({ preventScroll: true });
   }
 
   stopSpinner() {
