@@ -310,7 +310,10 @@ export default class MainController {
 
   async _updateForFile(svgFile, { compareToFile, compress }) {
     this._outputUi.update(svgFile);
-    this._downloadButtonUi.setDownload(this._inputFilename, svgFile);
+    const filename = compareToFile
+      ? this._inputFilename.replace(/(?:_SVGOMG)?(\.[^.]+)?$/i, '_SVGOMG$1')
+      : this._inputFilename;
+    this._downloadButtonUi.setDownload(filename, svgFile);
     this._copyButtonUi.setCopyText(svgFile.text);
 
     this._resultsUi.update({
